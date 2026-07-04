@@ -4,11 +4,13 @@ import { type Tratador, tratadoresApi } from "../api/tratadores";
 import { ApiError } from "../api/http";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
+import { useFeedback } from "../components/ui/Feedback";
 
 export function TratadoresListPage() {
   const [tratadores, setTratadores] = useState<Tratador[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { notifySuccess, notifyError } = useFeedback();
 
   function carregar() {
     setError(null);
@@ -27,8 +29,9 @@ export function TratadoresListPage() {
     try {
       await tratadoresApi.excluir(tratador.idPessoa);
       carregar();
+      notifySuccess("Tratador removido com sucesso.");
     } catch (err) {
-      setError((err as ApiError).message);
+      notifyError((err as ApiError).message);
     }
   }
 

@@ -6,6 +6,7 @@ import { type Pessoa, pessoasApi } from "../api/pessoas";
 import { ApiError } from "../api/http";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
+import { useFeedback } from "../components/ui/Feedback";
 
 export function ProprietarioFormPage() {
   const { idPessoa } = useParams();
@@ -25,6 +26,7 @@ function NovoProprietarioForm({ onCancel }: { onCancel: () => void }) {
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const { notifySuccess, notifyError } = useFeedback();
 
   useEffect(() => {
     Promise.all([pessoasApi.listar(), proprietariosApi.listar()])
@@ -42,9 +44,10 @@ function NovoProprietarioForm({ onCancel }: { onCancel: () => void }) {
     setGeneralError(null);
     try {
       const criado = await proprietariosApi.criar(Number(selectedPessoaId));
+      notifySuccess("Proprietário criado com sucesso.");
       navigate(`/proprietarios/${criado.idPessoa}`);
     } catch (err) {
-      setGeneralError((err as ApiError).message);
+      notifyError((err as ApiError).message);
     } finally {
       setSaving(false);
     }
@@ -105,6 +108,7 @@ function GerenciarEquinosPage({ idPessoa }: { idPessoa: number }) {
   const [selectedEquinoId, setSelectedEquinoId] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const { notifySuccess, notifyError } = useFeedback();
 
   function carregar() {
     Promise.all([proprietariosApi.buscar(idPessoa), proprietariosApi.listarEquinos(idPessoa), equinosApi.listar()])
@@ -130,8 +134,9 @@ function GerenciarEquinosPage({ idPessoa }: { idPessoa: number }) {
       await proprietariosApi.vincularEquino(idPessoa, Number(selectedEquinoId));
       setSelectedEquinoId("");
       carregar();
+      notifySuccess("Equino vinculado com sucesso.");
     } catch (err) {
-      setError((err as ApiError).message);
+      notifyError((err as ApiError).message);
     }
   }
 
@@ -140,8 +145,9 @@ function GerenciarEquinosPage({ idPessoa }: { idPessoa: number }) {
     try {
       await proprietariosApi.desvincularEquino(idPessoa, idEquino);
       carregar();
+      notifySuccess("Equino desvinculado com sucesso.");
     } catch (err) {
-      setError((err as ApiError).message);
+      notifyError((err as ApiError).message);
     }
   }
 

@@ -5,6 +5,7 @@ import { ApiError } from "../api/http";
 import { useAuth } from "../auth/AuthContext";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
+import { useFeedback } from "../components/ui/Feedback";
 
 function formatarDataHora(iso: string): string {
   const data = new Date(iso);
@@ -15,8 +16,9 @@ export function LimpezasListPage() {
   const [limpezas, setLimpezas] = useState<Limpeza[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { notifySuccess, notifyError } = useFeedback();
   const { hasRole } = useAuth();
-  const podeRegistrar = hasRole("GERENTE");
+  const podeRegistrar = hasRole("TRATADOR");
 
   function carregar() {
     setError(null);
@@ -35,8 +37,9 @@ export function LimpezasListPage() {
     try {
       await limpezasApi.excluir(limpeza.idLimpeza);
       carregar();
+      notifySuccess("Limpeza removida com sucesso.");
     } catch (err) {
-      setError((err as ApiError).message);
+      notifyError((err as ApiError).message);
     }
   }
 

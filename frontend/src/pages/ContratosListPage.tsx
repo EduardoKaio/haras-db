@@ -4,11 +4,13 @@ import { type Contrato, contratosApi } from "../api/contratos";
 import { ApiError } from "../api/http";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
+import { useFeedback } from "../components/ui/Feedback";
 
 export function ContratosListPage() {
   const [contratos, setContratos] = useState<Contrato[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { notifySuccess, notifyError } = useFeedback();
 
   function carregar() {
     setError(null);
@@ -27,8 +29,9 @@ export function ContratosListPage() {
     try {
       await contratosApi.excluir(contrato.idContrato);
       carregar();
+      notifySuccess("Contrato removido com sucesso.");
     } catch (err) {
-      setError((err as ApiError).message);
+      notifyError((err as ApiError).message);
     }
   }
 

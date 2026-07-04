@@ -4,11 +4,13 @@ import { type Proprietario, proprietariosApi } from "../api/proprietarios";
 import { ApiError } from "../api/http";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
+import { useFeedback } from "../components/ui/Feedback";
 
 export function ProprietariosListPage() {
   const [proprietarios, setProprietarios] = useState<Proprietario[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { notifySuccess, notifyError } = useFeedback();
 
   function carregar() {
     setError(null);
@@ -27,8 +29,9 @@ export function ProprietariosListPage() {
     try {
       await proprietariosApi.excluir(proprietario.idPessoa);
       carregar();
+      notifySuccess("Proprietário removido com sucesso.");
     } catch (err) {
-      setError((err as ApiError).message);
+      notifyError((err as ApiError).message);
     }
   }
 
