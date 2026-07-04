@@ -24,11 +24,14 @@ const PAGE_TITLES: { to: string; label: string }[] = [
   { to: "/equinos", label: "Equinos" },
   { to: "/proprietarios", label: "Proprietários" },
   { to: "/tratadores", label: "Tratadores" },
+  { to: "/treinadores", label: "Treinadores" },
+  { to: "/competidores", label: "Competidores" },
   { to: "/itens-estoque", label: "Itens de Estoque" },
   { to: "/limpezas", label: "Limpezas" },
   { to: "/movimentacoes", label: "Movimentações" },
   { to: "/alimentacoes", label: "Alimentações" },
   { to: "/atendimentos", label: "Atendimentos" },
+  { to: "/treinos", label: "Treinos" },
 ];
 
 function useDocumentTitle() {
@@ -215,6 +218,7 @@ export function AppLayout() {
   const isGerente = hasRole("GERENTE");
   const isTratador = hasRole("TRATADOR");
   const isVeterinario = hasRole("VETERINARIO");
+  const isTreinador = hasRole("TREINADOR");
 
   const groups: NavGroupData[] = [
     {
@@ -229,18 +233,21 @@ export function AppLayout() {
         { to: "/equinos", label: "Equinos" },
         { to: "/proprietarios", label: "Proprietários" },
         { to: "/tratadores", label: "Tratadores" },
+        { to: "/treinadores", label: "Treinadores" },
+        { to: "/competidores", label: "Competidores" },
         { to: "/itens-estoque", label: "Itens de Estoque" },
       ],
     },
     {
       key: "operacoes",
       label: "Operações",
-      visible: isGerente || isTratador || isVeterinario,
+      visible: isGerente || isTratador || isVeterinario || isTreinador,
       items: [
         { to: "/limpezas", label: "Limpezas", visible: isGerente || isTratador },
         { to: "/movimentacoes", label: "Movimentações", visible: isGerente || isTratador },
         { to: "/alimentacoes", label: "Alimentações", visible: isGerente || isTratador },
         { to: "/atendimentos", label: "Atendimentos", visible: isGerente || isVeterinario },
+        { to: "/treinos", label: "Treinos", visible: isGerente || isTreinador },
       ],
     },
   ];

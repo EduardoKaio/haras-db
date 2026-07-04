@@ -27,6 +27,12 @@ import { AlimentacoesListPage } from "./pages/AlimentacoesListPage";
 import { AlimentacaoFormPage } from "./pages/AlimentacaoFormPage";
 import { AtendimentosListPage } from "./pages/AtendimentosListPage";
 import { AtendimentoFormPage } from "./pages/AtendimentoFormPage";
+import { TreinadoresListPage } from "./pages/TreinadoresListPage";
+import { TreinadorFormPage } from "./pages/TreinadorFormPage";
+import { CompetidoresListPage } from "./pages/CompetidoresListPage";
+import { CompetidorFormPage } from "./pages/CompetidorFormPage";
+import { TreinosListPage } from "./pages/TreinosListPage";
+import { TreinoFormPage } from "./pages/TreinoFormPage";
 
 function App() {
   return (
@@ -68,6 +74,12 @@ function App() {
 
           <Route path="/tratadores" element={<TratadoresListPage />} />
           <Route path="/tratadores/novo" element={<TratadorFormPage />} />
+
+          <Route path="/treinadores" element={<TreinadoresListPage />} />
+          <Route path="/treinadores/novo" element={<TreinadorFormPage />} />
+
+          <Route path="/competidores" element={<CompetidoresListPage />} />
+          <Route path="/competidores/novo" element={<CompetidorFormPage />} />
         </Route>
 
         <Route element={<RequireRole anyOf={["GERENTE", "TRATADOR"]} redirect="/" />}>
@@ -122,6 +134,26 @@ function App() {
           element={
             <RequireRole anyOf={["GERENTE", "VETERINARIO"]} redirect="/atendimentos">
               <AtendimentoFormPage />
+            </RequireRole>
+          }
+        />
+
+        <Route element={<RequireRole anyOf={["GERENTE", "TREINADOR"]} redirect="/" />}>
+          <Route path="/treinos" element={<TreinosListPage />} />
+        </Route>
+        <Route
+          path="/treinos/novo"
+          element={
+            <RequireRole anyOf={["GERENTE", "TREINADOR"]} redirect="/treinos">
+              <TreinoFormPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/treinos/:id/editar"
+          element={
+            <RequireRole anyOf={["GERENTE", "TREINADOR"]} redirect="/treinos">
+              <TreinoFormPage />
             </RequireRole>
           }
         />
