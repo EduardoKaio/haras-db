@@ -4,11 +4,13 @@ import { type MedicoVeterinario, medicosVeterinariosApi } from "../api/medicosVe
 import { ApiError } from "../api/http";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
+import { useFeedback } from "../components/ui/Feedback";
 
 export function MedicosVeterinariosListPage() {
   const [medicos, setMedicos] = useState<MedicoVeterinario[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { notifySuccess, notifyError } = useFeedback();
 
   function carregar() {
     setError(null);
@@ -27,8 +29,9 @@ export function MedicosVeterinariosListPage() {
     try {
       await medicosVeterinariosApi.excluir(medico.idPessoa);
       carregar();
+      notifySuccess("Médico veterinário removido com sucesso.");
     } catch (err) {
-      setError((err as ApiError).message);
+      notifyError((err as ApiError).message);
     }
   }
 

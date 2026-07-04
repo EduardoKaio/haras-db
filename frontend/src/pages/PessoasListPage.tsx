@@ -4,11 +4,13 @@ import { type Pessoa, pessoasApi } from "../api/pessoas";
 import { ApiError } from "../api/http";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
+import { useFeedback } from "../components/ui/Feedback";
 
 export function PessoasListPage() {
   const [pessoas, setPessoas] = useState<Pessoa[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { notifySuccess, notifyError } = useFeedback();
 
   function carregar() {
     setError(null);
@@ -27,8 +29,9 @@ export function PessoasListPage() {
     try {
       await pessoasApi.excluir(pessoa.idPessoa);
       carregar();
+      notifySuccess("Pessoa removida com sucesso.");
     } catch (err) {
-      setError((err as ApiError).message);
+      notifyError((err as ApiError).message);
     }
   }
 

@@ -5,6 +5,7 @@ import { ApiError } from "../api/http";
 import { Button } from "../components/ui/Button";
 import { TextField } from "../components/ui/TextField";
 import { Card } from "../components/ui/Card";
+import { useFeedback } from "../components/ui/Feedback";
 
 const emptyForm: EquinoInput = {
   nome: "",
@@ -29,6 +30,7 @@ export function EquinoFormPage() {
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
+  const { notifySuccess, notifyError } = useFeedback();
 
   useEffect(() => {
     if (!isEdit) return;
@@ -72,13 +74,14 @@ export function EquinoFormPage() {
       } else {
         await equinosApi.criar(payload);
       }
+      notifySuccess(isEdit ? "Equino editado com sucesso." : "Equino criado com sucesso.");
       navigate("/equinos");
     } catch (err) {
       const apiError = err as ApiError;
       if (apiError.fieldErrors) {
         setFieldErrors(apiError.fieldErrors);
       } else {
-        setGeneralError(apiError.message);
+        notifyError(apiError.message);
       }
     } finally {
       setSaving(false);

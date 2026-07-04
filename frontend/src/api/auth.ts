@@ -8,6 +8,7 @@ export interface LoginInput {
 export interface LoginResponse {
   token: string;
   idPessoa: number;
+  nome: string;
   email: string;
   roles: string[];
 }

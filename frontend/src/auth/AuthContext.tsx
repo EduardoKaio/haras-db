@@ -1,10 +1,11 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { setAuthToken, setUnauthorizedHandler } from "../api/http";
 import { authApi, type LoginInput } from "../api/auth";
 
 interface SessionUser {
   idPessoa: number;
+  nome: string;
   email: string;
   roles: string[];
 }
@@ -14,6 +15,7 @@ interface AuthState {
   login: (data: LoginInput) => Promise<void>;
   logout: () => void;
   hasRole: (role: string) => boolean;
+  hasAnyRole: (roles: string[]) => boolean;
 }
 
 const TOKEN_KEY = "haras.token";
@@ -42,26 +44,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function login(data: LoginInput) {
     const res = await authApi.login(data);
-    const sessionUser: SessionUser = { idPessoa: res.idPessoa, email: res.email, roles: res.roles };
+    const sessionUser: SessionUser = { idPessoa: res.idPessoa, nome: res.nome, email: res.email, roles: res.roles };
     localStorage.setItem(TOKEN_KEY, res.token);
     localStorage.setItem(USER_KEY, JSON.stringify(sessionUser));
     setAuthToken(res.token);
     setUser(sessionUser);
   }
 
-  const value = useMemo<AuthState>(
-    () => ({
+  const value = useMemo<AuthState>(() => {
+    function checkRole(role: string): boolean {
+      if (!user) return false;
+      const full = role.startsWith("ROLE_") ? role : `ROLE_${role}`;
+      return user.roles.includes(full);
+    }
+
+    return {
       user,
       login,
       logout: clearSession,
-      hasRole: (role: string) => {
-        if (!user) return false;
-        const full = role.startsWith("ROLE_") ? role : `ROLE_${role}`;
-        return user.roles.includes(full);
-      },
-    }),
-    [user],
-  );
+      hasRole: checkRole,
+      hasAnyRole: (roles: string[]) => roles.some(checkRole),
+    };
+  }, [user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
@@ -84,19 +88,26 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-/** Bloqueia a rota se o usuário não tiver o papel exigido, redirecionando para `redirect`. */
+/**
+ * Bloqueia a rota se o usuário não tiver o papel exigido (ou nenhum de `anyOf`),
+ * redirecionando para `redirect`. Sem `children`, funciona como rota de layout
+ * (renderiza `<Outlet />`) para proteger um grupo inteiro de rotas aninhadas.
+ */
 export function RequireRole({
   role,
+  anyOf,
   children,
   redirect = "/",
 }: {
-  role: string;
-  children: ReactNode;
+  role?: string;
+  anyOf?: string[];
+  children?: ReactNode;
   redirect?: string;
 }) {
-  const { hasRole } = useAuth();
-  if (!hasRole(role)) {
+  const { hasRole, hasAnyRole } = useAuth();
+  const autorizado = anyOf ? hasAnyRole(anyOf) : role ? hasRole(role) : false;
+  if (!autorizado) {
     return <Navigate to={redirect} replace />;
   }
-  return <>{children}</>;
+  return children ? <>{children}</> : <Outlet />;
 }

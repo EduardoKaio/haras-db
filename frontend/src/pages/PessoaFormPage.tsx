@@ -5,6 +5,7 @@ import { ApiError } from "../api/http";
 import { Button } from "../components/ui/Button";
 import { TextField } from "../components/ui/TextField";
 import { Card } from "../components/ui/Card";
+import { useFeedback } from "../components/ui/Feedback";
 
 const emptyForm: PessoaInput = {
   nome: "",
@@ -27,6 +28,7 @@ export function PessoaFormPage() {
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
+  const { notifySuccess, notifyError } = useFeedback();
 
   useEffect(() => {
     if (!isEdit) return;
@@ -72,13 +74,14 @@ export function PessoaFormPage() {
         await pessoasApi.atualizar(idPessoa, form);
       }
       await sincronizarTelefones(idPessoa);
+      notifySuccess(isEdit ? "Pessoa editada com sucesso." : "Pessoa criada com sucesso.");
       navigate("/pessoas");
     } catch (err) {
       const apiError = err as ApiError;
       if (apiError.fieldErrors) {
         setFieldErrors(apiError.fieldErrors);
       } else {
-        setGeneralError(apiError.message);
+        notifyError(apiError.message);
       }
     } finally {
       setSaving(false);

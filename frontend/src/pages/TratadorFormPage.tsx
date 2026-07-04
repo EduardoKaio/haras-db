@@ -5,6 +5,7 @@ import { type Colaborador, colaboradoresApi } from "../api/colaboradores";
 import { ApiError } from "../api/http";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
+import { useFeedback } from "../components/ui/Feedback";
 
 export function TratadorFormPage() {
   const navigate = useNavigate();
@@ -13,6 +14,7 @@ export function TratadorFormPage() {
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const { notifySuccess, notifyError } = useFeedback();
 
   useEffect(() => {
     // Tratador é especialização de Colaborador: só colaboradores que ainda não são tratadores.
@@ -31,9 +33,10 @@ export function TratadorFormPage() {
     setGeneralError(null);
     try {
       await tratadoresApi.criar(Number(selectedId));
+      notifySuccess("Tratador criado com sucesso.");
       navigate("/tratadores");
     } catch (err) {
-      setGeneralError((err as ApiError).message);
+      notifyError((err as ApiError).message);
     } finally {
       setSaving(false);
     }

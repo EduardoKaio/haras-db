@@ -1,7 +1,8 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { AppLayout } from "./layouts/AppLayout";
 import { RequireAuth, RequireRole } from "./auth/AuthContext";
 import { LoginPage } from "./pages/LoginPage";
+import { HomePage } from "./pages/HomePage";
 import { PessoasListPage } from "./pages/PessoasListPage";
 import { PessoaFormPage } from "./pages/PessoaFormPage";
 import { MedicosVeterinariosListPage } from "./pages/MedicosVeterinariosListPage";
@@ -18,6 +19,12 @@ import { TratadoresListPage } from "./pages/TratadoresListPage";
 import { TratadorFormPage } from "./pages/TratadorFormPage";
 import { LimpezasListPage } from "./pages/LimpezasListPage";
 import { LimpezaFormPage } from "./pages/LimpezaFormPage";
+import { ItensEstoqueListPage } from "./pages/ItensEstoqueListPage";
+import { ItemEstoqueFormPage } from "./pages/ItemEstoqueFormPage";
+import { MovimentacoesListPage } from "./pages/MovimentacoesListPage";
+import { MovimentacaoFormPage } from "./pages/MovimentacaoFormPage";
+import { AlimentacoesListPage } from "./pages/AlimentacoesListPage";
+import { AlimentacaoFormPage } from "./pages/AlimentacaoFormPage";
 
 function App() {
   return (
@@ -31,42 +38,71 @@ function App() {
           </RequireAuth>
         }
       >
-        <Route path="/" element={<Navigate to="/pessoas" replace />} />
-        <Route path="/pessoas" element={<PessoasListPage />} />
-        <Route path="/pessoas/novo" element={<PessoaFormPage />} />
-        <Route path="/pessoas/:id/editar" element={<PessoaFormPage />} />
+        <Route path="/" element={<HomePage />} />
 
-        <Route path="/medicos-veterinarios" element={<MedicosVeterinariosListPage />} />
-        <Route path="/medicos-veterinarios/novo" element={<MedicoVeterinarioFormPage />} />
-        <Route path="/medicos-veterinarios/:idPessoa/editar" element={<MedicoVeterinarioFormPage />} />
+        <Route element={<RequireRole role="GERENTE" redirect="/" />}>
+          <Route path="/pessoas" element={<PessoasListPage />} />
+          <Route path="/pessoas/novo" element={<PessoaFormPage />} />
+          <Route path="/pessoas/:id/editar" element={<PessoaFormPage />} />
 
-        <Route path="/colaboradores" element={<ColaboradoresListPage />} />
-        <Route path="/colaboradores/novo" element={<ColaboradorFormPage />} />
+          <Route path="/medicos-veterinarios" element={<MedicosVeterinariosListPage />} />
+          <Route path="/medicos-veterinarios/novo" element={<MedicoVeterinarioFormPage />} />
+          <Route path="/medicos-veterinarios/:idPessoa/editar" element={<MedicoVeterinarioFormPage />} />
 
-        <Route path="/contratos" element={<ContratosListPage />} />
-        <Route path="/contratos/novo" element={<ContratoFormPage />} />
-        <Route path="/contratos/:id/editar" element={<ContratoFormPage />} />
+          <Route path="/colaboradores" element={<ColaboradoresListPage />} />
+          <Route path="/colaboradores/novo" element={<ColaboradorFormPage />} />
 
-        <Route path="/equinos" element={<EquinosListPage />} />
-        <Route path="/equinos/novo" element={<EquinoFormPage />} />
-        <Route path="/equinos/:id/editar" element={<EquinoFormPage />} />
+          <Route path="/contratos" element={<ContratosListPage />} />
+          <Route path="/contratos/novo" element={<ContratoFormPage />} />
+          <Route path="/contratos/:id/editar" element={<ContratoFormPage />} />
 
-        <Route path="/proprietarios" element={<ProprietariosListPage />} />
-        <Route path="/proprietarios/novo" element={<ProprietarioFormPage />} />
-        <Route path="/proprietarios/:idPessoa" element={<ProprietarioFormPage />} />
+          <Route path="/equinos" element={<EquinosListPage />} />
+          <Route path="/equinos/novo" element={<EquinoFormPage />} />
+          <Route path="/equinos/:id/editar" element={<EquinoFormPage />} />
 
-        <Route path="/tratadores" element={<TratadoresListPage />} />
-        <Route path="/tratadores/novo" element={<TratadorFormPage />} />
+          <Route path="/proprietarios" element={<ProprietariosListPage />} />
+          <Route path="/proprietarios/novo" element={<ProprietarioFormPage />} />
+          <Route path="/proprietarios/:idPessoa" element={<ProprietarioFormPage />} />
 
-        <Route path="/limpezas" element={<LimpezasListPage />} />
+          <Route path="/tratadores" element={<TratadoresListPage />} />
+          <Route path="/tratadores/novo" element={<TratadorFormPage />} />
+        </Route>
+
+        <Route element={<RequireRole anyOf={["GERENTE", "TRATADOR"]} redirect="/" />}>
+          <Route path="/limpezas" element={<LimpezasListPage />} />
+        </Route>
         <Route
           path="/limpezas/nova"
           element={
-            <RequireRole role="GERENTE" redirect="/limpezas">
+            <RequireRole role="TRATADOR" redirect="/limpezas">
               <LimpezaFormPage />
             </RequireRole>
           }
         />
+
+        <Route path="/itens-estoque" element={<ItensEstoqueListPage />} />
+        <Route
+          path="/itens-estoque/novo"
+          element={
+            <RequireRole role="GERENTE" redirect="/itens-estoque">
+              <ItemEstoqueFormPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/itens-estoque/:id/editar"
+          element={
+            <RequireRole role="GERENTE" redirect="/itens-estoque">
+              <ItemEstoqueFormPage />
+            </RequireRole>
+          }
+        />
+
+        <Route path="/movimentacoes" element={<MovimentacoesListPage />} />
+        <Route path="/movimentacoes/nova" element={<MovimentacaoFormPage />} />
+
+        <Route path="/alimentacoes" element={<AlimentacoesListPage />} />
+        <Route path="/alimentacoes/nova" element={<AlimentacaoFormPage />} />
       </Route>
     </Routes>
   );

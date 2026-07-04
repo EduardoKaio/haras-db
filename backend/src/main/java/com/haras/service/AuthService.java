@@ -27,6 +27,6 @@ public class AuthService {
 
         PessoaUserDetails user = (PessoaUserDetails) auth.getPrincipal();
         String token = jwtService.gerarToken(user);
-        return new LoginResponse(token, user.getIdPessoa(), user.getUsername(), user.getRoles());
+        return new LoginResponse(token, user.getIdPessoa(), user.getNome(), user.getUsername(), user.getRoles());
     }
 }

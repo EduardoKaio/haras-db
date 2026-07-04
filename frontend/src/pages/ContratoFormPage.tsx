@@ -6,6 +6,7 @@ import { ApiError } from "../api/http";
 import { Button } from "../components/ui/Button";
 import { TextField } from "../components/ui/TextField";
 import { Card } from "../components/ui/Card";
+import { useFeedback } from "../components/ui/Feedback";
 
 const emptyForm: ContratoInput = {
   idPessoa: 0,
@@ -25,6 +26,7 @@ export function ContratoFormPage() {
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const { notifySuccess, notifyError } = useFeedback();
 
   useEffect(() => {
     const carregarColaboradores = colaboradoresApi.listar();
@@ -61,13 +63,14 @@ export function ContratoFormPage() {
       } else {
         await contratosApi.criar(form);
       }
+      notifySuccess(isEdit ? "Contrato editado com sucesso." : "Contrato criado com sucesso.");
       navigate("/contratos");
     } catch (err) {
       const apiError = err as ApiError;
       if (apiError.fieldErrors) {
         setFieldErrors(apiError.fieldErrors);
       } else {
-        setGeneralError(apiError.message);
+        notifyError(apiError.message);
       }
     } finally {
       setSaving(false);

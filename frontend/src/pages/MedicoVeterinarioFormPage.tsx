@@ -6,6 +6,7 @@ import { ApiError } from "../api/http";
 import { Button } from "../components/ui/Button";
 import { TextField } from "../components/ui/TextField";
 import { Card } from "../components/ui/Card";
+import { useFeedback } from "../components/ui/Feedback";
 
 export function MedicoVeterinarioFormPage() {
   const { idPessoa } = useParams();
@@ -21,6 +22,7 @@ export function MedicoVeterinarioFormPage() {
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const { notifySuccess, notifyError } = useFeedback();
 
   useEffect(() => {
     if (isEdit) {
@@ -59,13 +61,14 @@ export function MedicoVeterinarioFormPage() {
       } else {
         await medicosVeterinariosApi.criar({ idPessoa: Number(selectedPessoaId), numCrmv, ufCrmv });
       }
+      notifySuccess(isEdit ? "Médico veterinário editado com sucesso." : "Médico veterinário criado com sucesso.");
       navigate("/medicos-veterinarios");
     } catch (err) {
       const apiError = err as ApiError;
       if (apiError.fieldErrors) {
         setFieldErrors(apiError.fieldErrors);
       } else {
-        setGeneralError(apiError.message);
+        notifyError(apiError.message);
       }
     } finally {
       setSaving(false);

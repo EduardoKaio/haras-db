@@ -5,6 +5,7 @@ import { type Pessoa, pessoasApi } from "../api/pessoas";
 import { ApiError } from "../api/http";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
+import { useFeedback } from "../components/ui/Feedback";
 
 export function ColaboradorFormPage() {
   const navigate = useNavigate();
@@ -13,6 +14,7 @@ export function ColaboradorFormPage() {
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const { notifySuccess, notifyError } = useFeedback();
 
   useEffect(() => {
     Promise.all([pessoasApi.listar(), colaboradoresApi.listar()])
@@ -30,9 +32,10 @@ export function ColaboradorFormPage() {
     setGeneralError(null);
     try {
       await colaboradoresApi.criar(Number(selectedPessoaId));
+      notifySuccess("Colaborador criado com sucesso.");
       navigate("/colaboradores");
     } catch (err) {
-      setGeneralError((err as ApiError).message);
+      notifyError((err as ApiError).message);
     } finally {
       setSaving(false);
     }

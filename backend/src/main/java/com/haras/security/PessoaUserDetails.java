@@ -16,12 +16,14 @@ import java.util.List;
 public class PessoaUserDetails implements UserDetails {
 
     private final int idPessoa;
+    private final String nome;
     private final String email;
     private final String senhaHash;
     private final List<GrantedAuthority> authorities;
 
     public PessoaUserDetails(Pessoa pessoa, List<String> rolesEspecializacao) {
         this.idPessoa = pessoa.idPessoa();
+        this.nome = pessoa.nome();
         this.email = pessoa.email();
         this.senhaHash = pessoa.senha();
 
@@ -35,6 +37,10 @@ public class PessoaUserDetails implements UserDetails {
 
     public int getIdPessoa() {
         return idPessoa;
+    }
+
+    public String getNome() {
+        return nome;
     }
 
     public List<String> getRoles() {
