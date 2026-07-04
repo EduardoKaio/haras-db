@@ -25,6 +25,8 @@ import { MovimentacoesListPage } from "./pages/MovimentacoesListPage";
 import { MovimentacaoFormPage } from "./pages/MovimentacaoFormPage";
 import { AlimentacoesListPage } from "./pages/AlimentacoesListPage";
 import { AlimentacaoFormPage } from "./pages/AlimentacaoFormPage";
+import { AtendimentosListPage } from "./pages/AtendimentosListPage";
+import { AtendimentoFormPage } from "./pages/AtendimentoFormPage";
 
 function App() {
   return (
@@ -103,6 +105,26 @@ function App() {
 
         <Route path="/alimentacoes" element={<AlimentacoesListPage />} />
         <Route path="/alimentacoes/nova" element={<AlimentacaoFormPage />} />
+
+        <Route element={<RequireRole anyOf={["GERENTE", "VETERINARIO"]} redirect="/" />}>
+          <Route path="/atendimentos" element={<AtendimentosListPage />} />
+        </Route>
+        <Route
+          path="/atendimentos/novo"
+          element={
+            <RequireRole anyOf={["GERENTE", "VETERINARIO"]} redirect="/atendimentos">
+              <AtendimentoFormPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/atendimentos/:id/editar"
+          element={
+            <RequireRole anyOf={["GERENTE", "VETERINARIO"]} redirect="/atendimentos">
+              <AtendimentoFormPage />
+            </RequireRole>
+          }
+        />
       </Route>
     </Routes>
   );

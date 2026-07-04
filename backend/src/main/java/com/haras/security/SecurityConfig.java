@@ -57,6 +57,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/tratadores/**").hasRole("GERENTE")
                         // Registrar limpeza é exclusivo do tratador
                         .requestMatchers(HttpMethod.POST, "/api/limpezas/**").hasRole("TRATADOR")
+                        // Registrar atendimento veterinário (e seus tratamentos/medicamentos): veterinário ou gerente
+                        .requestMatchers(HttpMethod.POST, "/api/atendimentos/**").hasAnyRole("GERENTE", "VETERINARIO")
+                        .requestMatchers(HttpMethod.PUT, "/api/atendimentos/**").hasAnyRole("GERENTE", "VETERINARIO")
+                        .requestMatchers(HttpMethod.DELETE, "/api/atendimentos/**").hasAnyRole("GERENTE", "VETERINARIO")
                         .requestMatchers(HttpMethod.POST, "/api/itens-estoque/**").hasRole("GERENTE")
                         .requestMatchers(HttpMethod.PUT, "/api/itens-estoque/**").hasRole("GERENTE")
                         .requestMatchers(HttpMethod.DELETE, "/api/itens-estoque/**").hasRole("GERENTE")

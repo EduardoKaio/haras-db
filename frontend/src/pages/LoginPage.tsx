@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { ApiError } from "../api/http";
 import { Button } from "../components/ui/Button";
@@ -8,8 +8,6 @@ import { TextField } from "../components/ui/TextField";
 export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation() as { state?: { from?: { pathname: string } } };
-  const from = location.state?.from?.pathname ?? "/";
 
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -22,7 +20,8 @@ export function LoginPage() {
     setError(null);
     try {
       await login({ email, senha });
-      navigate(from, { replace: true });
+      // Após o login, cada perfil cai no painel inicial (dashboard é montado conforme os papéis).
+      navigate("/", { replace: true });
     } catch (err) {
       setError((err as ApiError).message);
     } finally {
