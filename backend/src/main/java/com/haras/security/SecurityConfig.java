@@ -55,12 +55,21 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/proprietarios/**").hasRole("GERENTE")
                         .requestMatchers(HttpMethod.POST, "/api/tratadores/**").hasRole("GERENTE")
                         .requestMatchers(HttpMethod.DELETE, "/api/tratadores/**").hasRole("GERENTE")
+                        // Cadastro das especializações Treinador/Competidor é do gerente
+                        .requestMatchers(HttpMethod.POST, "/api/treinadores/**").hasRole("GERENTE")
+                        .requestMatchers(HttpMethod.DELETE, "/api/treinadores/**").hasRole("GERENTE")
+                        .requestMatchers(HttpMethod.POST, "/api/competidores/**").hasRole("GERENTE")
+                        .requestMatchers(HttpMethod.DELETE, "/api/competidores/**").hasRole("GERENTE")
                         // Registrar limpeza é exclusivo do tratador
                         .requestMatchers(HttpMethod.POST, "/api/limpezas/**").hasRole("TRATADOR")
                         // Registrar atendimento veterinário (e seus tratamentos/medicamentos): veterinário ou gerente
                         .requestMatchers(HttpMethod.POST, "/api/atendimentos/**").hasAnyRole("GERENTE", "VETERINARIO")
                         .requestMatchers(HttpMethod.PUT, "/api/atendimentos/**").hasAnyRole("GERENTE", "VETERINARIO")
                         .requestMatchers(HttpMethod.DELETE, "/api/atendimentos/**").hasAnyRole("GERENTE", "VETERINARIO")
+                        // Registrar treino: treinador (dono do domínio) ou gerente
+                        .requestMatchers(HttpMethod.POST, "/api/treinos/**").hasAnyRole("GERENTE", "TREINADOR")
+                        .requestMatchers(HttpMethod.PUT, "/api/treinos/**").hasAnyRole("GERENTE", "TREINADOR")
+                        .requestMatchers(HttpMethod.DELETE, "/api/treinos/**").hasAnyRole("GERENTE", "TREINADOR")
                         .requestMatchers(HttpMethod.POST, "/api/itens-estoque/**").hasRole("GERENTE")
                         .requestMatchers(HttpMethod.PUT, "/api/itens-estoque/**").hasRole("GERENTE")
                         .requestMatchers(HttpMethod.DELETE, "/api/itens-estoque/**").hasRole("GERENTE")
