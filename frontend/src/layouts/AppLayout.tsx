@@ -6,6 +6,7 @@ import { ROLE_LABELS } from "../auth/roleLabels";
 interface NavItem {
   to: string;
   label: string;
+  visible?: boolean;
 }
 
 interface NavGroupData {
@@ -27,6 +28,7 @@ const PAGE_TITLES: { to: string; label: string }[] = [
   { to: "/limpezas", label: "Limpezas" },
   { to: "/movimentacoes", label: "Movimentações" },
   { to: "/alimentacoes", label: "Alimentações" },
+  { to: "/atendimentos", label: "Atendimentos" },
 ];
 
 function useDocumentTitle() {
@@ -82,7 +84,8 @@ function GroupIcon({ variant }: { variant: "cadastros" | "operacoes" }) {
 
 function NavGroup({ label, items, icon }: { label: string; items: NavItem[]; icon: "cadastros" | "operacoes" }) {
   const location = useLocation();
-  const isGroupActive = items.some((item) => location.pathname.startsWith(item.to));
+  const visibleItems = items.filter((item) => item.visible !== false);
+  const isGroupActive = visibleItems.some((item) => location.pathname.startsWith(item.to));
   const [open, setOpen] = useState(isGroupActive);
 
   useEffect(() => {
@@ -105,7 +108,7 @@ function NavGroup({ label, items, icon }: { label: string; items: NavItem[]; ico
       </button>
       {open && (
         <div className="nav-group__menu">
-          {items.map((item) => (
+          {visibleItems.map((item) => (
             <NavLink key={item.to} to={item.to} className={({ isActive }) => (isActive ? "active" : "")}>
               {item.label}
             </NavLink>
@@ -211,6 +214,7 @@ export function AppLayout() {
 
   const isGerente = hasRole("GERENTE");
   const isTratador = hasRole("TRATADOR");
+  const isVeterinario = hasRole("VETERINARIO");
 
   const groups: NavGroupData[] = [
     {
@@ -231,11 +235,12 @@ export function AppLayout() {
     {
       key: "operacoes",
       label: "Operações",
-      visible: isGerente || isTratador,
+      visible: isGerente || isTratador || isVeterinario,
       items: [
-        { to: "/limpezas", label: "Limpezas" },
-        { to: "/movimentacoes", label: "Movimentações" },
-        { to: "/alimentacoes", label: "Alimentações" },
+        { to: "/limpezas", label: "Limpezas", visible: isGerente || isTratador },
+        { to: "/movimentacoes", label: "Movimentações", visible: isGerente || isTratador },
+        { to: "/alimentacoes", label: "Alimentações", visible: isGerente || isTratador },
+        { to: "/atendimentos", label: "Atendimentos", visible: isGerente || isVeterinario },
       ],
     },
   ];
