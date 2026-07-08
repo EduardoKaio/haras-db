@@ -38,7 +38,13 @@ export interface AtendimentoInput {
 }
 
 export const atendimentosApi = {
-  listar: () => http.get<Atendimento[]>("/atendimentos"),
+  listar: (busca?: string, valorMin?: number, valorMax?: number) => {
+    const params: Record<string, string> = {};
+    if (busca) params.busca = busca;
+    if (valorMin !== undefined) params.valorMin = valorMin.toString();
+    if (valorMax !== undefined) params.valorMax = valorMax.toString();
+    return http.get<Atendimento[]>("/atendimentos", params);
+  },
   buscar: (id: number) => http.get<Atendimento>(`/atendimentos/${id}`),
   criar: (data: AtendimentoInput) => http.post<Atendimento>("/atendimentos", data),
   atualizar: (id: number, data: AtendimentoInput) => http.put<Atendimento>(`/atendimentos/${id}`, data),

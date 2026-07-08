@@ -24,7 +24,8 @@ export interface TreinoInput {
 }
 
 export const treinosApi = {
-  listar: () => http.get<Treino[]>("/treinos"),
+  listar: (busca?: string, status?: string) =>
+    http.get<Treino[]>("/treinos", { busca, status }),
   buscar: (id: number) => http.get<Treino>(`/treinos/${id}`),
   criar: (data: TreinoInput) => http.post<Treino>("/treinos", data),
   atualizar: (id: number, data: TreinoInput) => http.put<Treino>(`/treinos/${id}`, data),

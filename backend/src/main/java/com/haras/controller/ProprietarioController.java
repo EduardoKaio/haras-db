@@ -57,7 +57,7 @@ public class ProprietarioController {
 
     @PostMapping("/{idPessoa}/equinos")
     public ResponseEntity<Void> vincularEquino(@PathVariable int idPessoa,
-                                                @Valid @RequestBody EquinoVinculoRequest request) {
+            @Valid @RequestBody EquinoVinculoRequest request) {
         proprietarioService.vincularEquino(idPessoa, request.idEquino());
         return ResponseEntity.status(201).build();
     }

@@ -19,7 +19,7 @@ public class MedicoVeterinarioService {
     private final PessoaRepository pessoaRepository;
 
     public MedicoVeterinarioService(MedicoVeterinarioRepository medicoVeterinarioRepository,
-                                     PessoaRepository pessoaRepository) {
+            PessoaRepository pessoaRepository) {
         this.medicoVeterinarioRepository = medicoVeterinarioRepository;
         this.pessoaRepository = pessoaRepository;
     }
@@ -52,7 +52,8 @@ public class MedicoVeterinarioService {
         if (medicoVeterinarioRepository.existsByCrmvExcludingId(request.numCrmv(), request.ufCrmv(), idPessoa)) {
             throw new ConflictException("CRMV já cadastrado: " + request.numCrmv() + "/" + request.ufCrmv());
         }
-        medicoVeterinarioRepository.update(idPessoa, new MedicoVeterinario(idPessoa, request.numCrmv(), request.ufCrmv()));
+        medicoVeterinarioRepository.update(idPessoa,
+                new MedicoVeterinario(idPessoa, request.numCrmv(), request.ufCrmv()));
         return toResponse(buscarOuFalhar(idPessoa));
     }
 

@@ -9,5 +9,6 @@ public record AlimentacaoResponse(
         Integer idItemEstoque,
         String nomeItemEstoque,
         Double quantidade,
-        LocalDateTime dataHora
+        LocalDateTime dataHora,
+        String unidadeMedida
 ) {}

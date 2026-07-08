@@ -44,7 +44,7 @@ public class MedicoVeterinarioController {
 
     @PutMapping("/{idPessoa}")
     public MedicoVeterinarioResponse atualizar(@PathVariable int idPessoa,
-                                                @Valid @RequestBody MedicoVeterinarioRequest request) {
+            @Valid @RequestBody MedicoVeterinarioRequest request) {
         return medicoVeterinarioService.atualizar(idPessoa, request);
     }
 

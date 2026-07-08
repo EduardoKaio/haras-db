@@ -24,7 +24,7 @@ public class PessoaService {
     private final PasswordEncoder passwordEncoder;
 
     public PessoaService(PessoaRepository pessoaRepository, TelefoneRepository telefoneRepository,
-                         PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder) {
         this.pessoaRepository = pessoaRepository;
         this.telefoneRepository = telefoneRepository;
         this.passwordEncoder = passwordEncoder;

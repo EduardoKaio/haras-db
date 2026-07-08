@@ -24,7 +24,8 @@ public class TreinadorRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public record TreinadorComPessoa(Integer idPessoa, String nomePessoa, String emailPessoa) {}
+    public record TreinadorComPessoa(Integer idPessoa, String nomePessoa, String emailPessoa) {
+    }
 
     private static TreinadorComPessoa mapRow(ResultSet rs, int rowNum) throws SQLException {
         return new TreinadorComPessoa(

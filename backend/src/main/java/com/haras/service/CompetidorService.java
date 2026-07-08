@@ -23,9 +23,9 @@ public class CompetidorService {
     private final ColaboradorRepository colaboradorRepository;
 
     public CompetidorService(CompetidorRepository competidorRepository,
-                             TreinadorRepository treinadorRepository,
-                             CompetidorTreinadorRepository competidorTreinadorRepository,
-                             ColaboradorRepository colaboradorRepository) {
+            TreinadorRepository treinadorRepository,
+            CompetidorTreinadorRepository competidorTreinadorRepository,
+            ColaboradorRepository colaboradorRepository) {
         this.competidorRepository = competidorRepository;
         this.treinadorRepository = treinadorRepository;
         this.competidorTreinadorRepository = competidorTreinadorRepository;
@@ -51,7 +51,8 @@ public class CompetidorService {
         if (competidorRepository.existsById(idPessoa)) {
             throw new ConflictException("Esta pessoa já é competidora");
         }
-        // A base Competidor_Treinador é criada sob demanda (compartilhada com o papel Treinador).
+        // A base Competidor_Treinador é criada sob demanda (compartilhada com o papel
+        // Treinador).
         if (!competidorTreinadorRepository.existsById(idPessoa)) {
             competidorTreinadorRepository.insert(idPessoa);
         }
@@ -63,7 +64,8 @@ public class CompetidorService {
     public void excluir(int idPessoa) {
         buscarOuFalhar(idPessoa);
         competidorRepository.delete(idPessoa);
-        // Remove a base só se a pessoa também não for treinadora (papéis compartilham a mesma base).
+        // Remove a base só se a pessoa também não for treinadora (papéis compartilham a
+        // mesma base).
         if (!treinadorRepository.existsById(idPessoa)) {
             competidorTreinadorRepository.delete(idPessoa);
         }

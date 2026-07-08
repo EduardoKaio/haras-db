@@ -14,7 +14,20 @@ const emptyForm: AlimentacaoInput = {
   idItemEstoque: 0,
   quantidade: 0,
   dataHora: "",
+  unidadeMedida: ""
 };
+
+const unidadesMedida = [
+  // Massa
+  { value: "mg", label: "Miligrama (mg)" },
+  { value: "g", label: "Grama (g)" },
+  { value: "kg", label: "Quilograma (kg)" },
+  { value: "t", label: "Tonelada (t)" },
+
+  // Volume
+  { value: "ml", label: "Mililitro (mL)" },
+  { value: "l", label: "Litro (L)" },
+];
 
 export function AlimentacaoFormPage() {
   const navigate = useNavigate();
@@ -135,6 +148,38 @@ export function AlimentacaoFormPage() {
             error={fieldErrors.quantidade}
             required
           />
+
+          <div className="field">
+            <label htmlFor="unidadeMedida">Unidade de medida</label>
+            <select
+              id="unidadeMedida"
+              value={form.unidadeMedida}
+              onChange={(e) => handleChange("unidadeMedida", e.target.value)}
+              required
+            >
+              <option value="">Selecione...</option>
+
+              <optgroup label="Massa">
+                {unidadesMedida
+                  .filter((u) => ["mg", "g", "kg", "t"].includes(u.value))
+                  .map((u) => (
+                    <option key={u.value} value={u.value}>
+                      {u.label}
+                    </option>
+                  ))}
+              </optgroup>
+
+              <optgroup label="Volume">
+                {unidadesMedida
+                  .filter((u) => ["ml", "l"].includes(u.value))
+                  .map((u) => (
+                    <option key={u.value} value={u.value}>
+                      {u.label}
+                    </option>
+                  ))}
+              </optgroup>
+            </select>
+          </div>
 
           <div className="field">
             <label htmlFor="dataHora">Data/hora</label>

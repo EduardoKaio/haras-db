@@ -24,7 +24,8 @@ public class ColaboradorRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public record ColaboradorComPessoa(Integer idPessoa, String nomePessoa, String emailPessoa) {}
+    public record ColaboradorComPessoa(Integer idPessoa, String nomePessoa, String emailPessoa) {
+    }
 
     private static ColaboradorComPessoa mapRow(ResultSet rs, int rowNum) throws SQLException {
         return new ColaboradorComPessoa(

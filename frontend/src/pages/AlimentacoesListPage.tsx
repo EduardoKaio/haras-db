@@ -5,6 +5,8 @@ import { ApiError } from "../api/http";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { useFeedback } from "../components/ui/Feedback";
+import { SearchBar } from "../components/ui/SearchBar";
+import { useCallback, useRef } from "react";
 
 function formatarDataHora(iso: string): string {
   const data = new Date(iso);
@@ -17,23 +19,36 @@ export function AlimentacoesListPage() {
   const navigate = useNavigate();
   const { notifySuccess, notifyError } = useFeedback();
 
-  function carregar() {
+  const [busca, setBusca] = useState("");
+  const debounceRef = useRef<number | null>(null);
+
+  const carregar = useCallback((termoDeBusca: string = "") => {
     setError(null);
     alimentacoesApi
-      .listar()
+      .listar(termoDeBusca)
       .then(setAlimentacoes)
       .catch((err: ApiError) => setError(err.message));
-  }
+  }, []);
 
   useEffect(() => {
-    carregar();
-  }, []);
+    carregar(busca);
+  }, [carregar]);
+
+  function handleBuscaChange(novoValor: string) {
+    setBusca(novoValor);
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+    }
+    debounceRef.current = setTimeout(() => {
+      carregar(novoValor);
+    }, 500);
+  }
 
   async function excluir(alimentacao: Alimentacao) {
     if (!confirm(`Excluir a alimentação de ${alimentacao.nomeEquino}?`)) return;
     try {
       await alimentacoesApi.excluir(alimentacao.idAlimentacao);
-      carregar();
+      carregar(busca);
       notifySuccess("Alimentação removida com sucesso.");
     } catch (err) {
       notifyError((err as ApiError).message);
@@ -45,9 +60,17 @@ export function AlimentacoesListPage() {
       <div className="page-header">
         <div className="page-header__title">
           <h1>Alimentações</h1>
-          <span className="page-header__subtitle">Registros de fornecimento de alimento aos equinos</span>
+          <span className="page-header__subtitle">Registros de alimentação dos equinos</span>
         </div>
-        <Button onClick={() => navigate("/alimentacoes/nova")}>+ Nova alimentação</Button>
+        <Button onClick={() => navigate("/alimentacoes/nova")}>+ Registrar alimentação</Button>
+      </div>
+
+      <div className="filters-container mb-6">
+        <SearchBar
+          value={busca}
+          onChange={handleBuscaChange}
+          placeholder="Buscar por alimento ou equino..."
+        />
       </div>
 
       {error && <div className="alert alert-danger">{error}</div>}
@@ -64,6 +87,7 @@ export function AlimentacoesListPage() {
                 <th>Equino</th>
                 <th>Alimento</th>
                 <th>Quantidade</th>
+                <th>Unidade de Medida</th>
                 <th>Data/hora</th>
                 <th></th>
               </tr>
@@ -74,6 +98,7 @@ export function AlimentacoesListPage() {
                   <td>{alimentacao.nomeEquino}</td>
                   <td>{alimentacao.nomeItemEstoque}</td>
                   <td>{alimentacao.quantidade}</td>
+                  <td>{alimentacao.unidadeMedida?.toLowerCase()}</td>
                   <td>{formatarDataHora(alimentacao.dataHora)}</td>
                   <td>
                     <div className="table__actions">

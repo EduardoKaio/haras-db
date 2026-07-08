@@ -7,6 +7,7 @@ import com.haras.dto.MedicamentoAplicadoResponse;
 import com.haras.exception.ConflictException;
 import com.haras.exception.NotFoundException;
 import com.haras.model.Atendimento;
+import com.haras.model.Movimentacao;
 import com.haras.repository.AtendimentoRepository;
 import com.haras.repository.AtendimentoRepository.AtendimentoRow;
 import com.haras.repository.AtendimentoRepository.MedicamentoAplicadoRow;
@@ -15,6 +16,7 @@ import com.haras.repository.ItemEstoqueRepository;
 import com.haras.repository.ItemEstoqueRepository.ItemEstoqueRow;
 import com.haras.repository.MedicamentoRepository;
 import com.haras.repository.MedicoVeterinarioRepository;
+import com.haras.repository.MovimentacaoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,23 +30,29 @@ public class AtendimentoService {
     private final EquinoRepository equinoRepository;
     private final MedicamentoRepository medicamentoRepository;
     private final ItemEstoqueRepository itemEstoqueRepository;
+    private final MovimentacaoRepository movimentacaoRepository;
 
     public AtendimentoService(AtendimentoRepository atendimentoRepository,
-                              MedicoVeterinarioRepository medicoVeterinarioRepository,
-                              EquinoRepository equinoRepository,
-                              MedicamentoRepository medicamentoRepository,
-                              ItemEstoqueRepository itemEstoqueRepository) {
+            MedicoVeterinarioRepository medicoVeterinarioRepository,
+            EquinoRepository equinoRepository,
+            MedicamentoRepository medicamentoRepository,
+            ItemEstoqueRepository itemEstoqueRepository,
+            MovimentacaoRepository movimentacaoRepository) {
         this.atendimentoRepository = atendimentoRepository;
         this.medicoVeterinarioRepository = medicoVeterinarioRepository;
         this.equinoRepository = equinoRepository;
         this.medicamentoRepository = medicamentoRepository;
         this.itemEstoqueRepository = itemEstoqueRepository;
+        this.movimentacaoRepository = movimentacaoRepository;
     }
 
     // ---- Atendimento ----
 
-    public List<AtendimentoResponse> listar() {
-        return atendimentoRepository.findAll().stream().map(this::toResponse).toList();
+    public List<AtendimentoResponse> listar(String busca, Double valorMin, Double valorMax) {
+        if ((busca == null || busca.isBlank()) && valorMin == null && valorMax == null) {
+            return atendimentoRepository.findAll().stream().map(this::toResponse).toList();
+        }
+        return atendimentoRepository.findAllFiltered(busca, valorMin, valorMax).stream().map(this::toResponse).toList();
     }
 
     public AtendimentoResponse buscar(int id) {
@@ -79,7 +87,8 @@ public class AtendimentoService {
     public AtendimentoResponse atualizar(int id, AtendimentoRequest request) {
         buscarOuFalhar(id);
         validarVeterinarioEEquino(request.idPessoa(), request.idEquino());
-        // O PUT atualiza apenas os campos principais; tratamentos e medicamentos são geridos pelos sub-recursos.
+        // O PUT atualiza apenas os campos principais; tratamentos e medicamentos são
+        // geridos pelos sub-recursos.
         Atendimento atendimento = new Atendimento(
                 id, request.valor(), request.dataHora(), request.diagnostico(), request.motivo(),
                 request.idPessoa(), request.idEquino());
@@ -90,7 +99,8 @@ public class AtendimentoService {
     @Transactional
     public void excluir(int id) {
         buscarOuFalhar(id);
-        // Estorna ao estoque a dosagem de cada medicamento aplicado antes de apagar os vínculos.
+        // Estorna ao estoque a dosagem de cada medicamento aplicado antes de apagar os
+        // vínculos.
         for (MedicamentoAplicadoRow med : atendimentoRepository.listarMedicamentos(id)) {
             estornarEstoque(med.idItemEstoque(), med.dosagem());
             atendimentoRepository.removerMedicamento(id, med.idItemEstoque());
@@ -151,13 +161,15 @@ public class AtendimentoService {
         buscarOuFalhar(idAtendimento);
         double dosagem = atendimentoRepository.dosagemDoMedicamento(idAtendimento, idItemEstoque)
                 .orElseThrow(() -> new NotFoundException("Medicamento não aplicado neste atendimento"));
-        // Estorna ao estoque a dosagem que havia sido baixada quando o medicamento foi aplicado.
+        // Estorna ao estoque a dosagem que havia sido baixada quando o medicamento foi
+        // aplicado.
         estornarEstoque(idItemEstoque, dosagem);
         atendimentoRepository.removerMedicamento(idAtendimento, idItemEstoque);
     }
 
     private void adicionarMedicamentoInterno(int idAtendimento, int idItemEstoque, double dosagem) {
-        // Precisa ser um Medicamento de fato (não basta existir em ItemEstoque, ex.: poderia ser Alimento).
+        // Precisa ser um Medicamento de fato (não basta existir em ItemEstoque, ex.:
+        // poderia ser Alimento).
         if (!medicamentoRepository.existsById(idItemEstoque)) {
             throw new NotFoundException(
                     "Item de estoque " + idItemEstoque + " não é um Medicamento cadastrado");
@@ -168,20 +180,59 @@ public class AtendimentoService {
         ItemEstoqueRow item = itemEstoqueRepository.findById(idItemEstoque)
                 .orElseThrow(() -> new NotFoundException("Item de estoque não encontrado: " + idItemEstoque));
 
-        // Decisão de negócio (RF11): aplicar um medicamento num atendimento é consumo de estoque,
-        // equivalente a uma saída. Baixamos quantidade_atual pela dosagem, sem permitir estoque negativo.
-        double novaQuantidade = item.quantidadeAtual() - dosagem;
-        if (novaQuantidade < 0) {
+        // Conversão de unidades: convertemos ambas para gramas (ou unidade base) para
+        // subtrair,
+        // e depois convertemos a diferença de volta para "unidades" usando o conteúdo
+        // do item.
+        var quantidadeAtualConvertida = convertToGrams(item.unidadeMedida(),
+                (item.quantidadeAtual() * item.conteudo()));
+        var quantidadeUsadaConvertida = convertToGrams(item.unidadeMedida(), dosagem); // assumindo que a dosagem do
+                                                                                       // request tem a mesma unidade,
+                                                                                       // ou poderíamos passar a unidade
+                                                                                       // no request. Para manter
+                                                                                       // compatibilidade com
+                                                                                       // Atendimento que não manda
+                                                                                       // unidade na request,
+                                                                                       // assumiremos que "dosagem" está
+                                                                                       // na mesma unidade do banco (ex:
+                                                                                       // mL, mg) ou em gramas. Na
+                                                                                       // verdade, vamos assumir que
+                                                                                       // 'dosagem' vem na
+                                                                                       // unidade_medida do item, então
+                                                                                       // convertemos de acordo.
+
+        double novaQuantidadeConvertida = quantidadeAtualConvertida - quantidadeUsadaConvertida;
+        if (novaQuantidadeConvertida < 0) {
             throw new ConflictException("Quantidade em estoque insuficiente para este medicamento");
         }
+
+        double novaQuantidadeUnidades = convertFromGrams(item.unidadeMedida(), novaQuantidadeConvertida,
+                item.conteudo());
+        var quantidadeMovimentada = item.quantidadeAtual() - novaQuantidadeUnidades;
+
         atendimentoRepository.inserirMedicamento(idAtendimento, idItemEstoque, dosagem);
-        itemEstoqueRepository.atualizarQuantidade(idItemEstoque, novaQuantidade);
+        itemEstoqueRepository.atualizarQuantidade(idItemEstoque, novaQuantidadeUnidades);
+
+        // Registra movimentação de saída automática
+        Movimentacao movimentacao = new Movimentacao(
+                null, 0.0, quantidadeMovimentada, java.time.LocalDateTime.now(),
+                "SAIDA", "Aplicação de medicamento em atendimento", idItemEstoque);
+        movimentacaoRepository.insert(movimentacao);
     }
 
     private void estornarEstoque(int idItemEstoque, double dosagem) {
         ItemEstoqueRow item = itemEstoqueRepository.findById(idItemEstoque)
                 .orElseThrow(() -> new NotFoundException("Item de estoque não encontrado: " + idItemEstoque));
-        itemEstoqueRepository.atualizarQuantidade(idItemEstoque, item.quantidadeAtual() + dosagem);
+        // Estorna usando a mesma lógica (somando ao invés de subtrair)
+        var quantidadeAtualConvertida = convertToGrams(item.unidadeMedida(),
+                (item.quantidadeAtual() * item.conteudo()));
+        var quantidadeUsadaConvertida = convertToGrams(item.unidadeMedida(), dosagem);
+
+        double novaQuantidadeConvertida = quantidadeAtualConvertida + quantidadeUsadaConvertida;
+        double novaQuantidadeUnidades = convertFromGrams(item.unidadeMedida(), novaQuantidadeConvertida,
+                item.conteudo());
+
+        itemEstoqueRepository.atualizarQuantidade(idItemEstoque, novaQuantidadeUnidades);
     }
 
     // ---- Helpers ----
@@ -212,5 +263,44 @@ public class AtendimentoService {
     private MedicamentoAplicadoResponse toMedicamentoResponse(MedicamentoAplicadoRow row) {
         return new MedicamentoAplicadoResponse(
                 row.idItemEstoque(), row.nome(), row.unidadeMedida(), row.dosagem());
+    }
+
+    private Double convertToGrams(String unidadeMedida, double quantidade) {
+        if (unidadeMedida == null)
+            return quantidade;
+        switch (unidadeMedida.toLowerCase()) {
+            case "kg":
+            case "l":
+                return quantidade * 1000;
+            case "mg":
+            case "ml":
+                return quantidade / 1000;
+            case "g":
+                return quantidade;
+            case "t":
+                return quantidade * 1000000;
+        }
+        return quantidade;
+    }
+
+    private Double convertFromGrams(String unidadeMedida, double quantidadeEmGramas, Double conteudo) {
+        if (conteudo == null || conteudo == 0.0) {
+            conteudo = 1.0;
+        }
+        if (unidadeMedida == null)
+            return quantidadeEmGramas / conteudo;
+        switch (unidadeMedida.toLowerCase()) {
+            case "kg":
+            case "l":
+                return (quantidadeEmGramas / 1000) / conteudo;
+            case "mg":
+            case "ml":
+                return (quantidadeEmGramas * 1000) / conteudo;
+            case "g":
+                return quantidadeEmGramas / conteudo;
+            case "t":
+                return (quantidadeEmGramas / 1000000) / conteudo;
+        }
+        return quantidadeEmGramas / conteudo;
     }
 }

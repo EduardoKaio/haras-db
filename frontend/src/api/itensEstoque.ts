@@ -9,6 +9,7 @@ export interface ItemEstoque {
   dataValidade: string;
   quantidadeAtual: number;
   tipo: TipoItemEstoque;
+  conteudo: number;
 }
 
 export interface ItemEstoqueInput {
@@ -17,6 +18,7 @@ export interface ItemEstoqueInput {
   dataValidade: string;
   quantidadeAtual: number;
   tipo: TipoItemEstoque;
+  conteudo: number;
 }
 
 export const itensEstoqueApi = {

@@ -5,6 +5,8 @@ import { ApiError } from "../api/http";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { useFeedback } from "../components/ui/Feedback";
+import { SearchBar } from "../components/ui/SearchBar";
+import { useCallback, useRef } from "react";
 
 function formatarDataHora(iso: string): string {
   const data = new Date(iso);
@@ -17,23 +19,36 @@ export function MovimentacoesListPage() {
   const navigate = useNavigate();
   const { notifySuccess, notifyError } = useFeedback();
 
-  function carregar() {
+  const [busca, setBusca] = useState("");
+  const debounceRef = useRef<number | null>(null);
+
+  const carregar = useCallback((termoDeBusca: string = "") => {
     setError(null);
     movimentacoesApi
-      .listar()
+      .listar(termoDeBusca)
       .then(setMovimentacoes)
       .catch((err: ApiError) => setError(err.message));
-  }
+  }, []);
 
   useEffect(() => {
-    carregar();
-  }, []);
+    carregar(busca);
+  }, [carregar]); // Chamada inicial
+
+  function handleBuscaChange(novoValor: string) {
+    setBusca(novoValor);
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+    }
+    debounceRef.current = setTimeout(() => {
+      carregar(novoValor);
+    }, 500);
+  }
 
   async function excluir(movimentacao: Movimentacao) {
     if (!confirm(`Excluir a movimentação de "${movimentacao.nomeItemEstoque}"?`)) return;
     try {
       await movimentacoesApi.excluir(movimentacao.idMovimentacao);
-      carregar();
+      carregar(busca);
       notifySuccess("Movimentação removida com sucesso.");
     } catch (err) {
       notifyError((err as ApiError).message);
@@ -50,6 +65,14 @@ export function MovimentacoesListPage() {
         <Button onClick={() => navigate("/movimentacoes/nova")}>+ Nova movimentação</Button>
       </div>
 
+      <div className="filters-container mb-6">
+        <SearchBar
+          value={busca}
+          onChange={handleBuscaChange}
+          placeholder="Buscar por item ou tipo..."
+        />
+      </div>
+
       {error && <div className="alert alert-danger">{error}</div>}
 
       <Card>
@@ -61,11 +84,12 @@ export function MovimentacoesListPage() {
           <table className="table">
             <thead>
               <tr>
-                <th>Item</th>
                 <th>Tipo</th>
                 <th>Quantidade</th>
-                <th>Valor unitário</th>
-                <th>Data/hora</th>
+                <th>Item</th>
+                <th>Valor Unitário</th>
+                <th>Valor Total</th>
+                <th>Data/Hora</th>
                 <th>Motivo</th>
                 <th></th>
               </tr>
@@ -73,19 +97,24 @@ export function MovimentacoesListPage() {
             <tbody>
               {movimentacoes.map((movimentacao) => (
                 <tr key={movimentacao.idMovimentacao}>
-                  <td>{movimentacao.nomeItemEstoque}</td>
                   <td>
                     <span
-                      className={`badge ${
-                        movimentacao.tipoMovimento === "ENTRADA" ? "badge-success" : "badge-muted"
-                      }`}
+                      className={`badge ${movimentacao.tipoMovimento === "ENTRADA" ? "badge-success" : "badge-muted"
+                        }`}
                     >
                       {movimentacao.tipoMovimento}
                     </span>
                   </td>
                   <td>{movimentacao.quantidadeMovimentada}</td>
+                  <td>{movimentacao.nomeItemEstoque}</td>
                   <td>
                     {movimentacao.valorUnitario.toLocaleString("pt-BR", {
+                      style: "currency",
+                      currency: "BRL",
+                    })}
+                  </td>
+                  <td>
+                    {(movimentacao.quantidadeMovimentada * movimentacao.valorUnitario).toLocaleString("pt-BR", {
                       style: "currency",
                       currency: "BRL",
                     })}

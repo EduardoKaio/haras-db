@@ -39,7 +39,8 @@ public class SenhaRepository {
             Integer idPessoa, String nomeCompetidor,
             Integer idCompeticao, String nomeCompeticao,
             Integer idCategoria, String nomeCategoria,
-            Integer idEquino, String nomeEquino) {}
+            Integer idEquino, String nomeEquino) {
+    }
 
     private static SenhaRow mapRow(ResultSet rs, int rowNum) throws SQLException {
         Object valor = rs.getObject("valor");
