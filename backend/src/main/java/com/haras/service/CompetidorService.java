@@ -32,8 +32,8 @@ public class CompetidorService {
         this.colaboradorRepository = colaboradorRepository;
     }
 
-    public List<CompetidorResponse> listar() {
-        return competidorRepository.findAll().stream().map(this::toResponse).toList();
+    public List<CompetidorResponse> listar(String busca) {
+        return competidorRepository.findAllFiltered(busca).stream().map(this::toResponse).toList();
     }
 
     public CompetidorResponse buscar(int idPessoa) {

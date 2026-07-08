@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -29,8 +30,10 @@ public class PessoaController {
     }
 
     @GetMapping
-    public List<PessoaResponse> listar() {
-        return pessoaService.listar();
+    public List<PessoaResponse> listar(
+            @RequestParam(required = false) String nome,
+            @RequestParam(required = false) String cpf) {
+        return pessoaService.listar(nome, cpf);
     }
 
     @GetMapping("/{id}")

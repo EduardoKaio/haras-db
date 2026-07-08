@@ -30,8 +30,8 @@ public class PessoaService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public List<PessoaResponse> listar() {
-        return pessoaRepository.findAll().stream().map(this::toResponse).toList();
+    public List<PessoaResponse> listar(String nome, String cpf) {
+        return pessoaRepository.findAllFiltered(nome, cpf).stream().map(this::toResponse).toList();
     }
 
     public PessoaResponse buscar(int id) {

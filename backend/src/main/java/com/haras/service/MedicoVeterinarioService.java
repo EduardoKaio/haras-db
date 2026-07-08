@@ -24,8 +24,8 @@ public class MedicoVeterinarioService {
         this.pessoaRepository = pessoaRepository;
     }
 
-    public List<MedicoVeterinarioResponse> listar() {
-        return medicoVeterinarioRepository.findAll().stream().map(this::toResponse).toList();
+    public List<MedicoVeterinarioResponse> listar(String nome) {
+        return medicoVeterinarioRepository.findAllFiltered(nome).stream().map(this::toResponse).toList();
     }
 
     public MedicoVeterinarioResponse buscar(int idPessoa) {

@@ -28,7 +28,8 @@ export interface EquinoInput {
 }
 
 export const equinosApi = {
-  listar: () => http.get<Equino[]>("/equinos"),
+  listar: (filtros?: { nome?: string; raca?: string; status?: string }) =>
+    http.get<Equino[]>("/equinos", filtros),
   buscar: (id: number) => http.get<Equino>(`/equinos/${id}`),
   criar: (data: EquinoInput) => http.post<Equino>("/equinos", data),
   atualizar: (id: number, data: EquinoInput) => http.put<Equino>(`/equinos/${id}`, data),

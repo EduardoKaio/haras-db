@@ -30,8 +30,8 @@ public class ItemEstoqueService {
         this.alimentoRepository = alimentoRepository;
     }
 
-    public List<ItemEstoqueResponse> listar() {
-        return itemEstoqueRepository.findAll().stream().map(this::toResponse).toList();
+    public List<ItemEstoqueResponse> listar(String busca) {
+        return itemEstoqueRepository.findAllFiltered(busca).stream().map(this::toResponse).toList();
     }
 
     public ItemEstoqueResponse buscar(int id) {
@@ -41,7 +41,7 @@ public class ItemEstoqueService {
     @Transactional
     public ItemEstoqueResponse criar(ItemEstoqueRequest request) {
         ItemEstoque item = new ItemEstoque(
-                null, request.nome(), request.unidadeMedida(), request.dataValidade(), request.quantidadeAtual());
+                null, request.nome(), request.unidadeMedida(), request.dataValidade(), request.quantidadeAtual(), request.conteudo());
         int id = itemEstoqueRepository.insert(item);
         // Todo ItemEstoque precisa especializar em Medicamento OU Alimento (insert na tabela filha).
         switch (request.tipo()) {
@@ -57,7 +57,12 @@ public class ItemEstoqueService {
         // tipo e quantidadeAtual do request são ignorados aqui: o subtipo (Medicamento/Alimento) é
         // imutável após o cadastro e quantidade_atual só é alterada por Movimentacao/Alimentacao.
         ItemEstoque item = new ItemEstoque(
-                id, request.nome(), request.unidadeMedida(), request.dataValidade(), request.quantidadeAtual());
+                id
+                , request.nome()
+                , request.unidadeMedida()
+                , request.dataValidade()
+                , request.quantidadeAtual()
+                , request.conteudo());
         itemEstoqueRepository.update(id, item);
         return toResponse(buscarOuFalhar(id));
     }
@@ -82,6 +87,6 @@ public class ItemEstoqueService {
     private ItemEstoqueResponse toResponse(ItemEstoqueRow row) {
         return new ItemEstoqueResponse(
                 row.idItemEstoque(), row.nome(), row.unidadeMedida(), row.dataValidade(),
-                row.quantidadeAtual(), row.tipo());
+                row.quantidadeAtual(), row.tipo(), row.conteudo());
     }
 }

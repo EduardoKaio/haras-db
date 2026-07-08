@@ -7,7 +7,7 @@ export interface Tratador {
 }
 
 export const tratadoresApi = {
-  listar: () => http.get<Tratador[]>("/tratadores"),
+  listar: (params?: { nome?: string }) => http.get<Tratador[]>("/tratadores", params),
   buscar: (idPessoa: number) => http.get<Tratador>(`/tratadores/${idPessoa}`),
   criar: (idPessoa: number) => http.post<Tratador>("/tratadores", { idPessoa }),
   excluir: (idPessoa: number) => http.delete(`/tratadores/${idPessoa}`),

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { type ItemEstoque, itensEstoqueApi } from "../api/itensEstoque";
 import { ApiError } from "../api/http";
@@ -10,33 +10,47 @@ import { useFeedback } from "../components/ui/Feedback";
 export function ItensEstoqueListPage() {
   const [itens, setItens] = useState<ItemEstoque[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [busca, setBusca] = useState("");
   const navigate = useNavigate();
+  const { hasAnyRole } = useAuth();
   const { notifySuccess, notifyError } = useFeedback();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const { hasRole } = useAuth();
   const isGerente = hasRole("GERENTE");
 
-  function carregar() {
+  const podeGerenciar = hasAnyRole(["GERENTE", "TRATADOR"]);
+
+  const carregar = useCallback((filtro: string) => {
     setError(null);
+    const params = filtro.trim() ? { nome: filtro.trim() } : undefined;
     itensEstoqueApi
-      .listar()
+      .listar(params)
       .then(setItens)
       .catch((err: ApiError) => setError(err.message));
-  }
+  }, []);
 
   useEffect(() => {
-    carregar();
-  }, []);
+    carregar("");
+  }, [carregar]);
+
+  useEffect(() => {
+    clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => carregar(busca), 300);
+    return () => clearTimeout(debounceRef.current);
+  }, [busca, carregar]);
 
   async function excluir(item: ItemEstoque) {
     if (!confirm(`Excluir o item de estoque "${item.nome}"?`)) return;
     try {
       await itensEstoqueApi.excluir(item.idItemEstoque);
-      carregar();
-      notifySuccess("Item de estoque removido com sucesso.");
+      carregar(busca);
+      notifySuccess("Item removido com sucesso.");
     } catch (err) {
       notifyError((err as ApiError).message);
     }
   }
+
+  const temFiltro = busca.trim().length > 0;
 
   return (
     <>
@@ -51,10 +65,21 @@ export function ItensEstoqueListPage() {
       {error && <div className="alert alert-danger">{error}</div>}
 
       <Card>
+        <div className="search-bar">
+          <span className="search-bar__icon">🔍</span>
+          <input
+            type="text"
+            placeholder="Buscar por nome ou tipo…"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+          />
+        </div>
         {itens === null ? (
-          <p>Carregando...</p>
+          <div className="card__body"><p>Carregando...</p></div>
         ) : itens.length === 0 ? (
-          <div className="empty-state">Nenhum item de estoque cadastrado ainda.</div>
+          <div className="empty-state">
+            {temFiltro ? "Nenhum item encontrado para a busca." : "Nenhum item cadastrado no estoque ainda."}
+          </div>
         ) : (
           <table className="table">
             <thead>

@@ -11,6 +11,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -47,6 +48,17 @@ public class ContratoRepository {
 
     public List<ContratoComColaborador> findAll() {
         return jdbcTemplate.query(SELECT_BASE + " ORDER BY ct.data_inicio DESC", ContratoRepository::mapRow);
+    }
+
+    public List<ContratoComColaborador> findAllFiltered(String nome) {
+        StringBuilder sql = new StringBuilder(SELECT_BASE);
+        List<Object> params = new ArrayList<>();
+        if (nome != null && !nome.isBlank()) {
+            sql.append(" WHERE LOWER(p.nome) LIKE ?");
+            params.add("%" + nome.toLowerCase() + "%");
+        }
+        sql.append(" ORDER BY ct.data_inicio DESC");
+        return jdbcTemplate.query(sql.toString(), ContratoRepository::mapRow, params.toArray());
     }
 
     public Optional<ContratoComColaborador> findById(int id) {

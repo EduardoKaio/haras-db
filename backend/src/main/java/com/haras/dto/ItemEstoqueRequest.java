@@ -28,5 +28,9 @@ public record ItemEstoqueRequest(
         // (Medicamento ou Alimento). Ignorado em atualizações — o subtipo é imutável após o cadastro.
         @NotBlank(message = "Tipo é obrigatório")
         @Pattern(regexp = "MEDICAMENTO|ALIMENTO", message = "Tipo deve ser MEDICAMENTO ou ALIMENTO")
-        String tipo
+        String tipo,
+
+        @NotNull(message = "Quantidade de conteúdo é obrigatória")
+        @PositiveOrZero(message = "Quantidade de conteúdo não pode ser negativa")
+        Double conteudo
 ) {}

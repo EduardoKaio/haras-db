@@ -11,6 +11,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,6 +38,21 @@ public class PessoaRepository {
 
     public List<Pessoa> findAll() {
         return jdbcTemplate.query("SELECT * FROM Pessoa ORDER BY nome", PessoaRepository::mapRow);
+    }
+
+    public List<Pessoa> findAllFiltered(String nome, String cpf) {
+        StringBuilder sql = new StringBuilder("SELECT * FROM Pessoa WHERE 1=1");
+        List<Object> params = new ArrayList<>();
+        if (nome != null && !nome.isBlank()) {
+            sql.append(" AND LOWER(nome) LIKE ?");
+            params.add("%" + nome.toLowerCase() + "%");
+        }
+        if (cpf != null && !cpf.isBlank()) {
+            sql.append(" AND cpf LIKE ?");
+            params.add("%" + cpf + "%");
+        }
+        sql.append(" ORDER BY nome");
+        return jdbcTemplate.query(sql.toString(), PessoaRepository::mapRow, params.toArray());
     }
 
     public Optional<Pessoa> findById(int id) {

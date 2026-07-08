@@ -5,6 +5,7 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,6 +33,17 @@ public class TratadorRepository {
 
     public List<TratadorComPessoa> findAll() {
         return jdbcTemplate.query(SELECT_BASE + " ORDER BY p.nome", TratadorRepository::mapRow);
+    }
+
+    public List<TratadorComPessoa> findAllFiltered(String busca) {
+        StringBuilder sql = new StringBuilder(SELECT_BASE);
+        List<Object> params = new ArrayList<>();
+        if (busca != null && !busca.isBlank()) {
+            sql.append(" WHERE LOWER(p.nome) LIKE ?");
+            params.add("%" + busca.toLowerCase() + "%");
+        }
+        sql.append(" ORDER BY p.nome");
+        return jdbcTemplate.query(sql.toString(), TratadorRepository::mapRow, params.toArray());
     }
 
     public Optional<TratadorComPessoa> findById(int idPessoa) {

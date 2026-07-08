@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { type Equino, equinosApi } from "../api/equinos";
 import { ApiError } from "../api/http";
@@ -9,31 +9,45 @@ import { useFeedback } from "../components/ui/Feedback";
 export function EquinosListPage() {
   const [equinos, setEquinos] = useState<Equino[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [busca, setBusca] = useState("");
+  const [statusFiltro, setStatusFiltro] = useState("");
   const navigate = useNavigate();
   const { notifySuccess, notifyError } = useFeedback();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  function carregar() {
+  const carregar = useCallback((filtroNome: string, filtroStatus: string) => {
     setError(null);
+    const params: Record<string, string | undefined> = {};
+    if (filtroNome.trim()) params.nome = filtroNome.trim();
+    if (filtroStatus) params.status = filtroStatus;
     equinosApi
-      .listar()
+      .listar(Object.keys(params).length > 0 ? params : undefined)
       .then(setEquinos)
       .catch((err: ApiError) => setError(err.message));
-  }
+  }, []);
 
   useEffect(() => {
-    carregar();
-  }, []);
+    carregar("", "");
+  }, [carregar]);
+
+  useEffect(() => {
+    clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => carregar(busca, statusFiltro), 300);
+    return () => clearTimeout(debounceRef.current);
+  }, [busca, statusFiltro, carregar]);
 
   async function excluir(equino: Equino) {
     if (!confirm(`Excluir ${equino.nome}?`)) return;
     try {
       await equinosApi.excluir(equino.idEquino);
-      carregar();
+      carregar(busca, statusFiltro);
       notifySuccess("Equino removido com sucesso.");
     } catch (err) {
       notifyError((err as ApiError).message);
     }
   }
+
+  const temFiltro = busca.trim().length > 0 || statusFiltro.length > 0;
 
   return (
     <>
@@ -48,10 +62,28 @@ export function EquinosListPage() {
       {error && <div className="alert alert-danger">{error}</div>}
 
       <Card>
+        <div className="search-bar">
+          <span className="search-bar__icon">🔍</span>
+          <input
+            type="text"
+            placeholder="Buscar por nome ou raça…"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+          />
+          <select value={statusFiltro} onChange={(e) => setStatusFiltro(e.target.value)}>
+            <option value="">Todos os status</option>
+            <option value="Ativo">Ativo</option>
+            <option value="Inativo">Inativo</option>
+            <option value="Vendido">Vendido</option>
+            <option value="Óbito">Óbito</option>
+          </select>
+        </div>
         {equinos === null ? (
-          <p>Carregando...</p>
+          <div className="card__body"><p>Carregando...</p></div>
         ) : equinos.length === 0 ? (
-          <div className="empty-state">Nenhum equino cadastrado ainda.</div>
+          <div className="empty-state">
+            {temFiltro ? "Nenhum resultado encontrado para a busca." : "Nenhum equino cadastrado ainda."}
+          </div>
         ) : (
           <table className="table">
             <thead>

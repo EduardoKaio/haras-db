@@ -15,6 +15,18 @@ const emptyForm: ItemEstoqueInput = {
   tipo: "MEDICAMENTO",
 };
 
+const unidadesMedida = [
+  // Massa
+  { value: "mg", label: "Miligrama (mg)" },
+  { value: "g", label: "Grama (g)" },
+  { value: "kg", label: "Quilograma (kg)" },
+  { value: "t", label: "Tonelada (t)" },
+
+  // Volume
+  { value: "ml", label: "Mililitro (mL)" },
+  { value: "l", label: "Litro (L)" },
+];
+
 export function ItemEstoqueFormPage() {
   const { id } = useParams();
   const isEdit = Boolean(id);
@@ -36,7 +48,7 @@ export function ItemEstoqueFormPage() {
           nome: item.nome,
           unidadeMedida: item.unidadeMedida,
           dataValidade: item.dataValidade,
-          quantidadeAtual: item.quantidadeAtual,
+          quantidadeAtual: 0,
           tipo: item.tipo,
         });
       })
@@ -97,15 +109,40 @@ export function ItemEstoqueFormPage() {
             error={fieldErrors.nome}
             required
           />
-          <TextField
-            name="unidadeMedida"
-            label="Unidade de medida (ex: kg, L, un)"
-            value={form.unidadeMedida}
-            onChange={(e) => handleChange("unidadeMedida", e.target.value)}
-            error={fieldErrors.unidadeMedida}
-            maxLength={2}
-            required
-          />
+          
+          <div className="field">
+            <label htmlFor="unidadeMedida">Unidade de medida</label>
+            <select
+              id="unidadeMedida"
+              value={form.unidadeMedida}
+              onChange={(e) => handleChange("unidadeMedida", e.target.value)}
+              disabled={isEdit}
+              required
+            >
+              <option value="">Selecione...</option>
+
+              <optgroup label="Massa">
+                {unidadesMedida
+                  .filter((u) => ["mg", "g", "kg", "t"].includes(u.value))
+                  .map((u) => (
+                    <option key={u.value} value={u.value}>
+                      {u.label}
+                    </option>
+                  ))}
+              </optgroup>
+
+              <optgroup label="Volume">
+                {unidadesMedida
+                  .filter((u) => ["ml", "l"].includes(u.value))
+                  .map((u) => (
+                    <option key={u.value} value={u.value}>
+                      {u.label}
+                    </option>
+                  ))}
+              </optgroup>
+            </select>
+          </div>
+
           <TextField
             name="dataValidade"
             label="Data de validade"
@@ -113,17 +150,6 @@ export function ItemEstoqueFormPage() {
             value={form.dataValidade}
             onChange={(e) => handleChange("dataValidade", e.target.value)}
             error={fieldErrors.dataValidade}
-            required
-          />
-          <TextField
-            name="quantidadeAtual"
-            label="Quantidade atual"
-            type="number"
-            step="0.01"
-            min="0"
-            value={form.quantidadeAtual || ""}
-            onChange={(e) => handleChange("quantidadeAtual", Number(e.target.value))}
-            error={fieldErrors.quantidadeAtual}
             required
           />
 

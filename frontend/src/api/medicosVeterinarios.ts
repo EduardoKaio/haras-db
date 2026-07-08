@@ -15,7 +15,8 @@ export interface MedicoVeterinarioInput {
 }
 
 export const medicosVeterinariosApi = {
-  listar: () => http.get<MedicoVeterinario[]>("/medicos-veterinarios"),
+  listar: (filtros?: { nome?: string }) =>
+    http.get<MedicoVeterinario[]>("/medicos-veterinarios", filtros),
   buscar: (idPessoa: number) => http.get<MedicoVeterinario>(`/medicos-veterinarios/${idPessoa}`),
   criar: (data: MedicoVeterinarioInput) => http.post<MedicoVeterinario>("/medicos-veterinarios", data),
   atualizar: (idPessoa: number, data: MedicoVeterinarioInput) =>

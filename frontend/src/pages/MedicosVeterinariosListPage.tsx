@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { type MedicoVeterinario, medicosVeterinariosApi } from "../api/medicosVeterinarios";
 import { ApiError } from "../api/http";
@@ -9,31 +9,42 @@ import { useFeedback } from "../components/ui/Feedback";
 export function MedicosVeterinariosListPage() {
   const [medicos, setMedicos] = useState<MedicoVeterinario[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [busca, setBusca] = useState("");
   const navigate = useNavigate();
   const { notifySuccess, notifyError } = useFeedback();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  function carregar() {
+  const carregar = useCallback((filtro: string) => {
     setError(null);
+    const params = filtro.trim() ? { nome: filtro.trim() } : undefined;
     medicosVeterinariosApi
-      .listar()
+      .listar(params)
       .then(setMedicos)
       .catch((err: ApiError) => setError(err.message));
-  }
+  }, []);
 
   useEffect(() => {
-    carregar();
-  }, []);
+    carregar("");
+  }, [carregar]);
+
+  useEffect(() => {
+    clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => carregar(busca), 300);
+    return () => clearTimeout(debounceRef.current);
+  }, [busca, carregar]);
 
   async function excluir(medico: MedicoVeterinario) {
     if (!confirm(`Remover ${medico.nomePessoa} do quadro de médicos veterinários?`)) return;
     try {
       await medicosVeterinariosApi.excluir(medico.idPessoa);
-      carregar();
+      carregar(busca);
       notifySuccess("Médico veterinário removido com sucesso.");
     } catch (err) {
       notifyError((err as ApiError).message);
     }
   }
+
+  const temFiltro = busca.trim().length > 0;
 
   return (
     <>
@@ -48,10 +59,21 @@ export function MedicosVeterinariosListPage() {
       {error && <div className="alert alert-danger">{error}</div>}
 
       <Card>
+        <div className="search-bar">
+          <span className="search-bar__icon">🔍</span>
+          <input
+            type="text"
+            placeholder="Buscar por nome…"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+          />
+        </div>
         {medicos === null ? (
-          <p>Carregando...</p>
+          <div className="card__body"><p>Carregando...</p></div>
         ) : medicos.length === 0 ? (
-          <div className="empty-state">Nenhum médico veterinário cadastrado ainda.</div>
+          <div className="empty-state">
+            {temFiltro ? "Nenhum resultado encontrado para a busca." : "Nenhum médico veterinário cadastrado ainda."}
+          </div>
         ) : (
           <table className="table">
             <thead>

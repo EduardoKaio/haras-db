@@ -33,6 +33,14 @@ import { CompetidoresListPage } from "./pages/CompetidoresListPage";
 import { CompetidorFormPage } from "./pages/CompetidorFormPage";
 import { TreinosListPage } from "./pages/TreinosListPage";
 import { TreinoFormPage } from "./pages/TreinoFormPage";
+import { CompeticoesListPage } from "./pages/CompeticoesListPage";
+import { CompeticaoFormPage } from "./pages/CompeticaoFormPage";
+import { CategoriasListPage } from "./pages/CategoriasListPage";
+import { CategoriaFormPage } from "./pages/CategoriaFormPage";
+import { SenhasListPage } from "./pages/SenhasListPage";
+import { SenhaFormPage } from "./pages/SenhaFormPage";
+import { ResultadosListPage } from "./pages/ResultadosListPage";
+import { ResultadoFormPage } from "./pages/ResultadoFormPage";
 
 function App() {
   return (
@@ -157,6 +165,24 @@ function App() {
             </RequireRole>
           }
         />
+
+        <Route element={<RequireRole anyOf={["GERENTE", "COMPETIDOR"]} redirect="/" />}>
+          <Route path="/competicoes" element={<CompeticoesListPage />} />
+          <Route path="/competicoes/novo" element={<CompeticaoFormPage />} />
+          <Route path="/competicoes/:id/editar" element={<CompeticaoFormPage />} />
+
+          <Route path="/categorias" element={<CategoriasListPage />} />
+          <Route path="/categorias/novo" element={<CategoriaFormPage />} />
+          <Route path="/categorias/:id/editar" element={<CategoriaFormPage />} />
+
+          <Route path="/senhas" element={<SenhasListPage />} />
+          <Route path="/senhas/novo" element={<SenhaFormPage />} />
+          <Route path="/senhas/:id/editar" element={<SenhaFormPage />} />
+
+          <Route path="/resultados" element={<ResultadosListPage />} />
+          <Route path="/resultados/novo" element={<ResultadoFormPage />} />
+          <Route path="/resultados/:id/editar" element={<ResultadoFormPage />} />
+        </Route>
       </Route>
     </Routes>
   );

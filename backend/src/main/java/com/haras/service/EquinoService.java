@@ -19,8 +19,8 @@ public class EquinoService {
         this.equinoRepository = equinoRepository;
     }
 
-    public List<EquinoResponse> listar() {
-        return equinoRepository.findAll().stream().map(this::toResponse).toList();
+    public List<EquinoResponse> listar(String nome, String raca, String status) {
+        return equinoRepository.findAllFiltered(nome, raca, status).stream().map(this::toResponse).toList();
     }
 
     public EquinoResponse buscar(int id) {
