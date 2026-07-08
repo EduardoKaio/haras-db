@@ -21,8 +21,7 @@ aplicação com o banco vazio ou já migrado até V2.
 | Proprietário          | Eduardo Tavares   | `proprietario2@haras.local`    | Idem                                                            |
 
 Cada pessoa acima tem só um papel além de nenhum (não acumulam papéis), para
-deixar claro qual dashboard corresponde a qual perfil. O sistema em si suporta
-múltiplos papéis por pessoa (ver `CONTEXT_LLM.md`).
+deixar claro qual dashboard corresponde a qual perfil.
 
 Dados relacionados também populados: 8 equinos, 2 competições com 3 categorias
 e 4 senhas/resultados, 6 atendimentos com tratamentos e medicamentos aplicados,
