@@ -66,9 +66,10 @@ public class AtendimentoRepository {
         boolean hasWhere = false;
 
         if (busca != null && !busca.isBlank()) {
-            sql.append(" WHERE (eq.nome ILIKE ? OR p.nome ILIKE ?)");
-            params.add("%" + busca + "%");
-            params.add("%" + busca + "%");
+            sql.append(" WHERE (LOWER(eq.nome) LIKE ? OR LOWER(p.nome) LIKE ?)");
+            String likeTerm = "%" + busca.toLowerCase() + "%";
+            params.add(likeTerm);
+            params.add(likeTerm);
             hasWhere = true;
         }
 

@@ -63,7 +63,7 @@ export function PessoasListPage() {
           <span className="search-bar__icon">🔍</span>
           <input
             type="text"
-            placeholder="Buscar por nome ou CPF…"
+            placeholder="Buscar por nome…"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
           />

@@ -40,11 +40,12 @@ public class LimpezaRepository {
         List<Object> params = new ArrayList<>();
         if (busca != null && !busca.isBlank()) {
             sql.append(
-                    " WHERE EXISTS (SELECT 1 FROM Limpeza_has_Equino le JOIN Equino e ON le.id_equino = e.id_equino WHERE le.id_limpeza = l.id_limpeza AND e.nome ILIKE ?) ");
+                    " WHERE EXISTS (SELECT 1 FROM Limpeza_has_Equino le JOIN Equino e ON le.id_equino = e.id_equino WHERE le.id_limpeza = l.id_limpeza AND LOWER(e.nome) LIKE ?) ");
             sql.append(
-                    " OR EXISTS (SELECT 1 FROM Tratador_has_Limpeza tl JOIN Pessoa p ON tl.id_pessoa = p.id_pessoa WHERE tl.id_limpeza = l.id_limpeza AND p.nome ILIKE ?) ");
-            params.add("%" + busca + "%");
-            params.add("%" + busca + "%");
+                    " OR EXISTS (SELECT 1 FROM Tratador_has_Limpeza tl JOIN Pessoa p ON tl.id_pessoa = p.id_pessoa WHERE tl.id_limpeza = l.id_limpeza AND LOWER(p.nome) LIKE ?) ");
+            String likeTerm = "%" + busca.toLowerCase() + "%";
+            params.add(likeTerm);
+            params.add(likeTerm);
         }
         sql.append(" ORDER BY data_hora DESC");
         return jdbcTemplate.query(sql.toString(), LimpezaRepository::mapRow, params.toArray());

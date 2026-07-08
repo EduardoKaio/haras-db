@@ -6,7 +6,6 @@ import { useAuth } from "../auth/AuthContext";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { useFeedback } from "../components/ui/Feedback";
-import { SearchBar } from "../components/ui/SearchBar";
 import { useCallback, useRef } from "react";
 
 function formatarDataHora(iso: string): string {
@@ -89,30 +88,28 @@ export function AtendimentosListPage() {
         )}
       </div>
 
-      <div className="filters-container mb-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-        <div className="flex-1 w-full">
-          <SearchBar
-            value={busca}
-            onChange={handleBuscaChange}
+      <div className="filters-container mb-6">
+        <div className="search-bar">
+          <span className="search-bar__icon">🔍</span>
+          <input
+            type="text"
             placeholder="Buscar por equino ou veterinário..."
+            value={busca}
+            onChange={(e) => handleBuscaChange(e.target.value)}
           />
-        </div>
-        <div className="flex gap-2 w-full sm:w-auto">
           <input
             type="number"
-            className="input"
             placeholder="Valor min"
             value={valorMin}
             onChange={(e) => setValorMin(e.target.value ? Number(e.target.value) : "")}
-            style={{ width: "120px" }}
+            style={{ flex: "0 0 110px" }}
           />
           <input
             type="number"
-            className="input"
             placeholder="Valor max"
             value={valorMax}
             onChange={(e) => setValorMax(e.target.value ? Number(e.target.value) : "")}
-            style={{ width: "120px" }}
+            style={{ flex: "0 0 110px" }}
           />
         </div>
       </div>

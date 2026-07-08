@@ -58,9 +58,10 @@ public class MovimentacaoRepository {
         StringBuilder sql = new StringBuilder(SELECT_BASE);
         List<Object> params = new ArrayList<>();
         if (busca != null && !busca.isBlank()) {
-            sql.append(" WHERE mv.tipo_movimento ILIKE ? OR ie.nome ILIKE ?");
-            params.add("%" + busca + "%");
-            params.add("%" + busca + "%");
+            sql.append(" WHERE LOWER(mv.tipo_movimento) LIKE ? OR LOWER(ie.nome) LIKE ?");
+            String likeTerm = "%" + busca.toLowerCase() + "%";
+            params.add(likeTerm);
+            params.add(likeTerm);
         }
         sql.append(" ORDER BY mv.data_hora DESC");
         return jdbcTemplate.query(sql.toString(), MovimentacaoRepository::mapRow, params.toArray());

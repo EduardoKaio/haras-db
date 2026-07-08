@@ -68,8 +68,9 @@ public class AlimentacaoService {
         // equivalente a uma saída em Movimentacao. Por isso decrementamos
         // quantidade_atual do
         // Alimento aqui também, mantendo a invariante de não permitir estoque negativo.
+        double conteudo = conteudoEfetivo(item.conteudo());
         var quantidadeAtualConvertida = convertToGrams(item.unidadeMedida(),
-                (item.quantidadeAtual() * item.conteudo()));
+                (item.quantidadeAtual() * conteudo));
 
         var quantidadeUsadaConvertida = convertToGrams(request.unidadeMedida(), request.quantidade());
 
@@ -78,7 +79,7 @@ public class AlimentacaoService {
             throw new ConflictException("Quantidade em estoque insuficiente para esta alimentação");
         }
 
-        novaQuantidade = convertFromGrams(item.unidadeMedida(), novaQuantidade, item.conteudo());
+        novaQuantidade = convertFromGrams(item.unidadeMedida(), novaQuantidade, conteudo);
         var quantidadeMovimentada = item.quantidadeAtual() - novaQuantidade;
 
         Alimentacao alimentacao = new Alimentacao(
@@ -104,6 +105,12 @@ public class AlimentacaoService {
                 .orElseThrow(() -> new NotFoundException("Item de estoque não encontrado: " + row.idItemEstoque()));
         itemEstoqueRepository.atualizarQuantidade(row.idItemEstoque(), item.quantidadeAtual() + row.quantidade());
         alimentacaoRepository.delete(id);
+    }
+
+    // Itens antigos podem ter conteúdo = 0 (default de migração antes do campo
+    // existir); tratamos como 1 para não zerar o estoque na multiplicação.
+    private double conteudoEfetivo(Double conteudo) {
+        return (conteudo == null || conteudo <= 0.0) ? 1.0 : conteudo;
     }
 
     private AlimentacaoRow buscarOuFalhar(int id) {

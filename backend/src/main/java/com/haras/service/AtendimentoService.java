@@ -184,22 +184,10 @@ public class AtendimentoService {
         // subtrair,
         // e depois convertemos a diferença de volta para "unidades" usando o conteúdo
         // do item.
+        double conteudo = conteudoEfetivo(item.conteudo());
         var quantidadeAtualConvertida = convertToGrams(item.unidadeMedida(),
-                (item.quantidadeAtual() * item.conteudo()));
-        var quantidadeUsadaConvertida = convertToGrams(item.unidadeMedida(), dosagem); // assumindo que a dosagem do
-                                                                                       // request tem a mesma unidade,
-                                                                                       // ou poderíamos passar a unidade
-                                                                                       // no request. Para manter
-                                                                                       // compatibilidade com
-                                                                                       // Atendimento que não manda
-                                                                                       // unidade na request,
-                                                                                       // assumiremos que "dosagem" está
-                                                                                       // na mesma unidade do banco (ex:
-                                                                                       // mL, mg) ou em gramas. Na
-                                                                                       // verdade, vamos assumir que
-                                                                                       // 'dosagem' vem na
-                                                                                       // unidade_medida do item, então
-                                                                                       // convertemos de acordo.
+                (item.quantidadeAtual() * conteudo));
+        var quantidadeUsadaConvertida = convertToGrams(item.unidadeMedida(), dosagem);
 
         double novaQuantidadeConvertida = quantidadeAtualConvertida - quantidadeUsadaConvertida;
         if (novaQuantidadeConvertida < 0) {
@@ -207,7 +195,7 @@ public class AtendimentoService {
         }
 
         double novaQuantidadeUnidades = convertFromGrams(item.unidadeMedida(), novaQuantidadeConvertida,
-                item.conteudo());
+                conteudo);
         var quantidadeMovimentada = item.quantidadeAtual() - novaQuantidadeUnidades;
 
         atendimentoRepository.inserirMedicamento(idAtendimento, idItemEstoque, dosagem);
@@ -224,15 +212,22 @@ public class AtendimentoService {
         ItemEstoqueRow item = itemEstoqueRepository.findById(idItemEstoque)
                 .orElseThrow(() -> new NotFoundException("Item de estoque não encontrado: " + idItemEstoque));
         // Estorna usando a mesma lógica (somando ao invés de subtrair)
+        double conteudo = conteudoEfetivo(item.conteudo());
         var quantidadeAtualConvertida = convertToGrams(item.unidadeMedida(),
-                (item.quantidadeAtual() * item.conteudo()));
+                (item.quantidadeAtual() * conteudo));
         var quantidadeUsadaConvertida = convertToGrams(item.unidadeMedida(), dosagem);
 
         double novaQuantidadeConvertida = quantidadeAtualConvertida + quantidadeUsadaConvertida;
         double novaQuantidadeUnidades = convertFromGrams(item.unidadeMedida(), novaQuantidadeConvertida,
-                item.conteudo());
+                conteudo);
 
         itemEstoqueRepository.atualizarQuantidade(idItemEstoque, novaQuantidadeUnidades);
+    }
+
+    // Itens antigos podem ter conteúdo = 0 (default de migração antes do campo
+    // existir); tratamos como 1 para não zerar o estoque na multiplicação.
+    private double conteudoEfetivo(Double conteudo) {
+        return (conteudo == null || conteudo <= 0.0) ? 1.0 : conteudo;
     }
 
     // ---- Helpers ----

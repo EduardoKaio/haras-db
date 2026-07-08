@@ -66,7 +66,7 @@ export function EquinosListPage() {
           <span className="search-bar__icon">🔍</span>
           <input
             type="text"
-            placeholder="Buscar por nome ou raça…"
+            placeholder="Buscar por nome…"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
           />

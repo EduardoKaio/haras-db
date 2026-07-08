@@ -6,7 +6,6 @@ import { useAuth } from "../auth/AuthContext";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { useFeedback } from "../components/ui/Feedback";
-import { SearchBar } from "../components/ui/SearchBar";
 import { useCallback, useRef } from "react";
 
 function formatarDataHora(iso: string | null): string {
@@ -75,21 +74,16 @@ export function TreinosListPage() {
         )}
       </div>
 
-      <div className="filters-container mb-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-        <div className="flex-1 w-full">
-          <SearchBar
-            value={busca}
-            onChange={handleBuscaChange}
+      <div className="filters-container mb-6">
+        <div className="search-bar">
+          <span className="search-bar__icon">🔍</span>
+          <input
+            type="text"
             placeholder="Buscar por equino ou treinador..."
+            value={busca}
+            onChange={(e) => handleBuscaChange(e.target.value)}
           />
-        </div>
-        <div className="flex w-full sm:w-auto">
-          <select
-            className="input"
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-            style={{ width: "180px" }}
-          >
+          <select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">Todos os status</option>
             <option value="AGENDADO">Agendado</option>
             <option value="EM_ANDAMENTO">Em andamento</option>

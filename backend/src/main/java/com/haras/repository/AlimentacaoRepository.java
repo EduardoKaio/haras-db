@@ -58,9 +58,10 @@ public class AlimentacaoRepository {
         StringBuilder sql = new StringBuilder(SELECT_BASE);
         List<Object> params = new ArrayList<>();
         if (busca != null && !busca.isBlank()) {
-            sql.append(" WHERE eq.nome ILIKE ? OR ie.nome ILIKE ?");
-            params.add("%" + busca + "%");
-            params.add("%" + busca + "%");
+            sql.append(" WHERE LOWER(eq.nome) LIKE ? OR LOWER(ie.nome) LIKE ?");
+            String likeTerm = "%" + busca.toLowerCase() + "%";
+            params.add(likeTerm);
+            params.add(likeTerm);
         }
         sql.append(" ORDER BY al.data_hora DESC");
         return jdbcTemplate.query(sql.toString(), AlimentacaoRepository::mapRow, params.toArray());
