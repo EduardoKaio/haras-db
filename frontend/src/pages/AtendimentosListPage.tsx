@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { type Atendimento, atendimentosApi } from "../api/atendimentos";
 import { ApiError } from "../api/http";
@@ -21,11 +21,18 @@ function formatarValor(valor: number): string {
 export function AtendimentosListPage() {
   const [atendimentos, setAtendimentos] = useState<Atendimento[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [expandidoId, setExpandidoId] = useState<number | null>(null);
   const navigate = useNavigate();
   const { hasAnyRole } = useAuth();
   const { notifySuccess, notifyError } = useFeedback();
 
   const podeGerenciar = hasAnyRole(["GERENTE", "VETERINARIO"]);
+  // Colunas visíveis: Equino, Veterinário, Data/hora, Valor, ações (+1 se puder gerenciar).
+  const totalColunas = podeGerenciar ? 5 : 4;
+
+  function toggleDetalhe(id: number) {
+    setExpandidoId((atual) => (atual === id ? null : id));
+  }
 
   const [busca, setBusca] = useState("");
   const [valorMin, setValorMin] = useState<number | "">("");
@@ -119,51 +126,100 @@ export function AtendimentosListPage() {
           <div className="empty-state">Nenhum atendimento registrado ainda.</div>
         ) : (
           <div className="table-wrap">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Equino</th>
-                  <th>Veterinário</th>
-                  <th>Data/hora</th>
-                  <th>Motivo</th>
-                  <th>Diagnóstico</th>
-                  <th>Tratamentos</th>
-                  <th>Medicamentos</th>
-                  <th>Valor</th>
-                  {podeGerenciar && <th></th>}
-                </tr>
-              </thead>
-              <tbody>
-                {atendimentos.map((atendimento) => (
-                  <tr key={atendimento.idAtendimento}>
-                    <td>{atendimento.nomeEquino}</td>
-                    <td>{atendimento.nomeVeterinario}</td>
-                    <td>{formatarDataHora(atendimento.dataHora)}</td>
-                    <td>{atendimento.motivo}</td>
-                    <td>{atendimento.diagnostico}</td>
-                    <td>{atendimento.tratamentos.length}</td>
-                    <td>{atendimento.medicamentos.length}</td>
-                    <td>{formatarValor(atendimento.valor)}</td>
-                    {podeGerenciar && (
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Equino</th>
+                <th>Veterinário</th>
+                <th>Data/hora</th>
+                <th>Valor</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {atendimentos.map((atendimento) => {
+                const aberto = expandidoId === atendimento.idAtendimento;
+                return (
+                  <Fragment key={atendimento.idAtendimento}>
+                    <tr>
+                      <td>{atendimento.nomeEquino}</td>
+                      <td>{atendimento.nomeVeterinario}</td>
+                      <td>{formatarDataHora(atendimento.dataHora)}</td>
+                      <td>{formatarValor(atendimento.valor)}</td>
                       <td>
                         <div className="table__actions">
                           <Button
                             variant="secondary"
                             size="sm"
-                            onClick={() => navigate(`/atendimentos/${atendimento.idAtendimento}/editar`)}
+                            onClick={() => toggleDetalhe(atendimento.idAtendimento)}
+                            aria-expanded={aberto}
                           >
-                            Editar
+                            {aberto ? "Ocultar" : "Detalhes"}
                           </Button>
-                          <Button variant="danger" size="sm" onClick={() => excluir(atendimento)}>
-                            Excluir
-                          </Button>
+                          {podeGerenciar && (
+                            <>
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => navigate(`/atendimentos/${atendimento.idAtendimento}/editar`)}
+                              >
+                                Editar
+                              </Button>
+                              <Button variant="danger" size="sm" onClick={() => excluir(atendimento)}>
+                                Excluir
+                              </Button>
+                            </>
+                          )}
                         </div>
                       </td>
+                    </tr>
+                    {aberto && (
+                      <tr className="detail-row">
+                        <td colSpan={totalColunas}>
+                          <div className="detail-panel">
+                            <div className="detail-panel__item">
+                              <span className="detail-panel__label">Motivo</span>
+                              <span>{atendimento.motivo}</span>
+                            </div>
+                            <div className="detail-panel__item">
+                              <span className="detail-panel__label">Diagnóstico</span>
+                              <span>{atendimento.diagnostico}</span>
+                            </div>
+                            <div className="detail-panel__item">
+                              <span className="detail-panel__label">Tratamentos</span>
+                              {atendimento.tratamentos.length === 0 ? (
+                                <span className="checkbox-group__meta">Nenhum tratamento registrado.</span>
+                              ) : (
+                                <ul className="detail-panel__list">
+                                  {atendimento.tratamentos.map((t) => (
+                                    <li key={t}>{t}</li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                            <div className="detail-panel__item">
+                              <span className="detail-panel__label">Medicamentos</span>
+                              {atendimento.medicamentos.length === 0 ? (
+                                <span className="checkbox-group__meta">Nenhum medicamento aplicado.</span>
+                              ) : (
+                                <ul className="detail-panel__list">
+                                  {atendimento.medicamentos.map((m) => (
+                                    <li key={m.idItemEstoque}>
+                                      {m.nome} — {m.dosagem} {m.unidadeMedida}
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
                     )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
           </div>
         )}
       </Card>
