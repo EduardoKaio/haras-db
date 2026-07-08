@@ -32,6 +32,10 @@ const PAGE_TITLES: { to: string; label: string }[] = [
   { to: "/alimentacoes", label: "Alimentações" },
   { to: "/atendimentos", label: "Atendimentos" },
   { to: "/treinos", label: "Treinos" },
+  { to: "/competicoes", label: "Competições" },
+  { to: "/categorias", label: "Categorias" },
+  { to: "/senhas", label: "Inscrições" },
+  { to: "/resultados", label: "Resultados" },
 ];
 
 function useDocumentTitle() {
@@ -62,7 +66,7 @@ function DashboardIcon() {
   );
 }
 
-function GroupIcon({ variant }: { variant: "cadastros" | "operacoes" }) {
+function GroupIcon({ variant }: { variant: "cadastros" | "operacoes" | "competicoes" }) {
   if (variant === "cadastros") {
     return (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -76,6 +80,18 @@ function GroupIcon({ variant }: { variant: "cadastros" | "operacoes" }) {
       </svg>
     );
   }
+  if (variant === "competicoes") {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M12 2l2.4 7.2H22l-6 4.8 2.4 7.2L12 16.4l-6.4 4.8L8 14 2 9.2h7.6z"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <rect x="5" y="4" width="14" height="17" rx="2" stroke="currentColor" strokeWidth="1.7" />
@@ -85,7 +101,7 @@ function GroupIcon({ variant }: { variant: "cadastros" | "operacoes" }) {
   );
 }
 
-function NavGroup({ label, items, icon }: { label: string; items: NavItem[]; icon: "cadastros" | "operacoes" }) {
+function NavGroup({ label, items, icon }: { label: string; items: NavItem[]; icon: "cadastros" | "operacoes" | "competicoes" }) {
   const location = useLocation();
   const visibleItems = items.filter((item) => item.visible !== false);
   const isGroupActive = visibleItems.some((item) => location.pathname.startsWith(item.to));
@@ -219,6 +235,7 @@ export function AppLayout() {
   const isTratador = hasRole("TRATADOR");
   const isVeterinario = hasRole("VETERINARIO");
   const isTreinador = hasRole("TREINADOR");
+  const isCompetidor = hasRole("COMPETIDOR");
 
   const groups: NavGroupData[] = [
     {
@@ -250,6 +267,17 @@ export function AppLayout() {
         { to: "/treinos", label: "Treinos", visible: isGerente || isTreinador },
       ],
     },
+    {
+      key: "competicoes",
+      label: "Competições",
+      visible: isGerente || isCompetidor,
+      items: [
+        { to: "/competicoes", label: "Competições" },
+        { to: "/categorias", label: "Categorias" },
+        { to: "/senhas", label: "Inscrições" },
+        { to: "/resultados", label: "Resultados" },
+      ],
+    },
   ];
 
   return (
@@ -269,7 +297,7 @@ export function AppLayout() {
           {groups
             .filter((group) => group.visible)
             .map((group) => (
-              <NavGroup key={group.key} label={group.label} items={group.items} icon={group.key as "cadastros" | "operacoes"} />
+              <NavGroup key={group.key} label={group.label} items={group.items} icon={group.key as "cadastros" | "operacoes" | "competicoes"} />
             ))}
         </nav>
 

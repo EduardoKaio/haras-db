@@ -7,7 +7,7 @@ export interface Treinador {
 }
 
 export const treinadoresApi = {
-  listar: () => http.get<Treinador[]>("/treinadores"),
+  listar: (params?: { nome?: string }) => http.get<Treinador[]>("/treinadores", params),
   buscar: (idPessoa: number) => http.get<Treinador>(`/treinadores/${idPessoa}`),
   criar: (idPessoa: number) => http.post<Treinador>("/treinadores", { idPessoa }),
   excluir: (idPessoa: number) => http.delete(`/treinadores/${idPessoa}`),

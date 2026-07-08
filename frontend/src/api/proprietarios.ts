@@ -8,7 +8,8 @@ export interface Proprietario {
 }
 
 export const proprietariosApi = {
-  listar: () => http.get<Proprietario[]>("/proprietarios"),
+  listar: (filtros?: { nome?: string }) =>
+    http.get<Proprietario[]>("/proprietarios", filtros),
   buscar: (idPessoa: number) => http.get<Proprietario>(`/proprietarios/${idPessoa}`),
   criar: (idPessoa: number) => http.post<Proprietario>("/proprietarios", { idPessoa }),
   excluir: (idPessoa: number) => http.delete(`/proprietarios/${idPessoa}`),

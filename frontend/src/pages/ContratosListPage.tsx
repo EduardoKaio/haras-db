@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { type Contrato, contratosApi } from "../api/contratos";
 import { ApiError } from "../api/http";
@@ -9,31 +9,42 @@ import { useFeedback } from "../components/ui/Feedback";
 export function ContratosListPage() {
   const [contratos, setContratos] = useState<Contrato[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [busca, setBusca] = useState("");
   const navigate = useNavigate();
   const { notifySuccess, notifyError } = useFeedback();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  function carregar() {
+  const carregar = useCallback((filtro: string) => {
     setError(null);
+    const params = filtro.trim() ? { nome: filtro.trim() } : undefined;
     contratosApi
-      .listar()
+      .listar(params)
       .then(setContratos)
       .catch((err: ApiError) => setError(err.message));
-  }
+  }, []);
 
   useEffect(() => {
-    carregar();
-  }, []);
+    carregar("");
+  }, [carregar]);
+
+  useEffect(() => {
+    clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => carregar(busca), 300);
+    return () => clearTimeout(debounceRef.current);
+  }, [busca, carregar]);
 
   async function excluir(contrato: Contrato) {
     if (!confirm(`Excluir contrato de ${contrato.nomeColaborador}?`)) return;
     try {
       await contratosApi.excluir(contrato.idContrato);
-      carregar();
+      carregar(busca);
       notifySuccess("Contrato removido com sucesso.");
     } catch (err) {
       notifyError((err as ApiError).message);
     }
   }
+
+  const temFiltro = busca.trim().length > 0;
 
   return (
     <>
@@ -48,10 +59,21 @@ export function ContratosListPage() {
       {error && <div className="alert alert-danger">{error}</div>}
 
       <Card>
+        <div className="search-bar">
+          <span className="search-bar__icon">🔍</span>
+          <input
+            type="text"
+            placeholder="Buscar por nome do colaborador…"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+          />
+        </div>
         {contratos === null ? (
-          <p>Carregando...</p>
+          <div className="card__body"><p>Carregando...</p></div>
         ) : contratos.length === 0 ? (
-          <div className="empty-state">Nenhum contrato cadastrado ainda.</div>
+          <div className="empty-state">
+            {temFiltro ? "Nenhum resultado encontrado para a busca." : "Nenhum contrato cadastrado ainda."}
+          </div>
         ) : (
           <table className="table">
             <thead>

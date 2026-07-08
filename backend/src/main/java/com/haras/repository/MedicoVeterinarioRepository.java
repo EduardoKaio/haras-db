@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -38,6 +39,17 @@ public class MedicoVeterinarioRepository {
 
     public List<MedicoVeterinarioComPessoa> findAll() {
         return jdbcTemplate.query(SELECT_BASE + " ORDER BY p.nome", MedicoVeterinarioRepository::mapRow);
+    }
+
+    public List<MedicoVeterinarioComPessoa> findAllFiltered(String nome) {
+        StringBuilder sql = new StringBuilder(SELECT_BASE);
+        List<Object> params = new ArrayList<>();
+        if (nome != null && !nome.isBlank()) {
+            sql.append(" WHERE LOWER(p.nome) LIKE ?");
+            params.add("%" + nome.toLowerCase() + "%");
+        }
+        sql.append(" ORDER BY p.nome");
+        return jdbcTemplate.query(sql.toString(), MedicoVeterinarioRepository::mapRow, params.toArray());
     }
 
     public Optional<MedicoVeterinarioComPessoa> findById(int idPessoa) {

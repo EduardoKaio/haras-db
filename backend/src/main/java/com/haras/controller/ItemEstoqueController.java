@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -27,8 +28,8 @@ public class ItemEstoqueController {
     }
 
     @GetMapping
-    public List<ItemEstoqueResponse> listar() {
-        return itemEstoqueService.listar();
+    public List<ItemEstoqueResponse> listar(@RequestParam(required = false) String nome) {
+        return itemEstoqueService.listar(nome);
     }
 
     @GetMapping("/{id}")

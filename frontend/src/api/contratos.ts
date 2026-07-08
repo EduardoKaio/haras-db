@@ -17,7 +17,8 @@ export interface ContratoInput {
 }
 
 export const contratosApi = {
-  listar: () => http.get<Contrato[]>("/contratos"),
+  listar: (filtros?: { nome?: string }) =>
+    http.get<Contrato[]>("/contratos", filtros),
   buscar: (id: number) => http.get<Contrato>(`/contratos/${id}`),
   criar: (data: ContratoInput) => http.post<Contrato>("/contratos", data),
   atualizar: (id: number, data: ContratoInput) => http.put<Contrato>(`/contratos/${id}`, data),

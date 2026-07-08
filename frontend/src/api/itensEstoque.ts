@@ -20,7 +20,7 @@ export interface ItemEstoqueInput {
 }
 
 export const itensEstoqueApi = {
-  listar: () => http.get<ItemEstoque[]>("/itens-estoque"),
+  listar: (params?: { nome?: string }) => http.get<ItemEstoque[]>("/itens-estoque", params),
   buscar: (id: number) => http.get<ItemEstoque>(`/itens-estoque/${id}`),
   criar: (data: ItemEstoqueInput) => http.post<ItemEstoque>("/itens-estoque", data),
   atualizar: (id: number, data: ItemEstoqueInput) => http.put<ItemEstoque>(`/itens-estoque/${id}`, data),

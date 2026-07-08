@@ -22,8 +22,8 @@ public class ColaboradorService {
         this.pessoaRepository = pessoaRepository;
     }
 
-    public List<ColaboradorResponse> listar() {
-        return colaboradorRepository.findAll().stream().map(this::toResponse).toList();
+    public List<ColaboradorResponse> listar(String nome) {
+        return colaboradorRepository.findAllFiltered(nome).stream().map(this::toResponse).toList();
     }
 
     public ColaboradorResponse buscar(int idPessoa) {

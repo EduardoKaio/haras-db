@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -26,8 +27,8 @@ public class TratadorController {
     }
 
     @GetMapping
-    public List<TratadorResponse> listar() {
-        return tratadorService.listar();
+    public List<TratadorResponse> listar(@RequestParam(required = false) String nome) {
+        return tratadorService.listar(nome);
     }
 
     @GetMapping("/{idPessoa}")

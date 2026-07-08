@@ -24,7 +24,8 @@ export interface Telefone {
 }
 
 export const pessoasApi = {
-  listar: () => http.get<Pessoa[]>("/pessoas"),
+  listar: (filtros?: { nome?: string; cpf?: string }) =>
+    http.get<Pessoa[]>("/pessoas", filtros),
   buscar: (id: number) => http.get<Pessoa>(`/pessoas/${id}`),
   criar: (data: PessoaInput) => http.post<Pessoa>("/pessoas", data),
   atualizar: (id: number, data: PessoaInput) => http.put<Pessoa>(`/pessoas/${id}`, data),

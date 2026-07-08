@@ -11,6 +11,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,6 +41,25 @@ public class EquinoRepository {
 
     public List<Equino> findAll() {
         return jdbcTemplate.query("SELECT * FROM Equino ORDER BY nome", EquinoRepository::mapRow);
+    }
+
+    public List<Equino> findAllFiltered(String nome, String raca, String status) {
+        StringBuilder sql = new StringBuilder("SELECT * FROM Equino WHERE 1=1");
+        List<Object> params = new ArrayList<>();
+        if (nome != null && !nome.isBlank()) {
+            sql.append(" AND LOWER(nome) LIKE ?");
+            params.add("%" + nome.toLowerCase() + "%");
+        }
+        if (raca != null && !raca.isBlank()) {
+            sql.append(" AND LOWER(raca) LIKE ?");
+            params.add("%" + raca.toLowerCase() + "%");
+        }
+        if (status != null && !status.isBlank()) {
+            sql.append(" AND status = ?");
+            params.add(status);
+        }
+        sql.append(" ORDER BY nome");
+        return jdbcTemplate.query(sql.toString(), EquinoRepository::mapRow, params.toArray());
     }
 
     public Optional<Equino> findById(int id) {

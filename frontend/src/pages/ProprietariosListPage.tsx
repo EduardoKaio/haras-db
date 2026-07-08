@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { type Proprietario, proprietariosApi } from "../api/proprietarios";
 import { ApiError } from "../api/http";
@@ -9,31 +9,42 @@ import { useFeedback } from "../components/ui/Feedback";
 export function ProprietariosListPage() {
   const [proprietarios, setProprietarios] = useState<Proprietario[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [busca, setBusca] = useState("");
   const navigate = useNavigate();
   const { notifySuccess, notifyError } = useFeedback();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  function carregar() {
+  const carregar = useCallback((filtro: string) => {
     setError(null);
+    const params = filtro.trim() ? { nome: filtro.trim() } : undefined;
     proprietariosApi
-      .listar()
+      .listar(params)
       .then(setProprietarios)
       .catch((err: ApiError) => setError(err.message));
-  }
+  }, []);
 
   useEffect(() => {
-    carregar();
-  }, []);
+    carregar("");
+  }, [carregar]);
+
+  useEffect(() => {
+    clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => carregar(busca), 300);
+    return () => clearTimeout(debounceRef.current);
+  }, [busca, carregar]);
 
   async function excluir(proprietario: Proprietario) {
     if (!confirm(`Remover ${proprietario.nomePessoa} do quadro de proprietários?`)) return;
     try {
       await proprietariosApi.excluir(proprietario.idPessoa);
-      carregar();
+      carregar(busca);
       notifySuccess("Proprietário removido com sucesso.");
     } catch (err) {
       notifyError((err as ApiError).message);
     }
   }
+
+  const temFiltro = busca.trim().length > 0;
 
   return (
     <>
@@ -48,10 +59,21 @@ export function ProprietariosListPage() {
       {error && <div className="alert alert-danger">{error}</div>}
 
       <Card>
+        <div className="search-bar">
+          <span className="search-bar__icon">🔍</span>
+          <input
+            type="text"
+            placeholder="Buscar por nome…"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+          />
+        </div>
         {proprietarios === null ? (
-          <p>Carregando...</p>
+          <div className="card__body"><p>Carregando...</p></div>
         ) : proprietarios.length === 0 ? (
-          <div className="empty-state">Nenhum proprietário cadastrado ainda.</div>
+          <div className="empty-state">
+            {temFiltro ? "Nenhum resultado encontrado para a busca." : "Nenhum proprietário cadastrado ainda."}
+          </div>
         ) : (
           <table className="table">
             <thead>

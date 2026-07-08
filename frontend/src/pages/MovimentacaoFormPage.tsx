@@ -114,7 +114,7 @@ export function MovimentacaoFormPage() {
 
           <TextField
             name="quantidadeMovimentada"
-            label="Quantidade movimentada"
+            label="Quantidade movimentada (Considerando a unidade do item)"
             type="number"
             step="0.01"
             min="0.01"

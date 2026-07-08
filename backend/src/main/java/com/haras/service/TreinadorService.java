@@ -32,8 +32,8 @@ public class TreinadorService {
         this.colaboradorRepository = colaboradorRepository;
     }
 
-    public List<TreinadorResponse> listar() {
-        return treinadorRepository.findAll().stream().map(this::toResponse).toList();
+    public List<TreinadorResponse> listar(String busca) {
+        return treinadorRepository.findAllFiltered(busca).stream().map(this::toResponse).toList();
     }
 
     public TreinadorResponse buscar(int idPessoa) {

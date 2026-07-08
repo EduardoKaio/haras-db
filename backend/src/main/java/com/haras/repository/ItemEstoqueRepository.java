@@ -11,7 +11,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,7 +21,7 @@ import java.util.Optional;
 public class ItemEstoqueRepository {
 
     private static final String SELECT_BASE = """
-            SELECT ie.id_item_estoque, ie.nome, ie.unidade_medida, ie.data_validade, ie.quantidade_atual,
+            SELECT ie.id_item_estoque, ie.nome, ie.unidade_medida, ie.data_validade, ie.quantidade_atual, ie.conteudo,
                    CASE WHEN m.id_item_estoque IS NOT NULL THEN 'MEDICAMENTO'
                         WHEN a.id_item_estoque IS NOT NULL THEN 'ALIMENTO'
                         ELSE NULL END AS tipo
@@ -36,7 +38,7 @@ public class ItemEstoqueRepository {
 
     public record ItemEstoqueRow(
             Integer idItemEstoque, String nome, String unidadeMedida,
-            LocalDate dataValidade, Double quantidadeAtual, String tipo) {}
+            LocalDate dataValidade, Double quantidadeAtual, String tipo, Double conteudo) {}
 
     private static ItemEstoqueRow mapRow(ResultSet rs, int rowNum) throws SQLException {
         return new ItemEstoqueRow(
@@ -45,11 +47,25 @@ public class ItemEstoqueRepository {
                 rs.getString("unidade_medida"),
                 rs.getDate("data_validade").toLocalDate(),
                 rs.getDouble("quantidade_atual"),
-                rs.getString("tipo"));
+                rs.getString("tipo"),
+                rs.getDouble("conteudo"));
     }
 
     public List<ItemEstoqueRow> findAll() {
         return jdbcTemplate.query(SELECT_BASE + " ORDER BY ie.nome", ItemEstoqueRepository::mapRow);
+    }
+
+    public List<ItemEstoqueRow> findAllFiltered(String busca) {
+        StringBuilder sql = new StringBuilder(SELECT_BASE);
+        List<Object> params = new ArrayList<>();
+        if (busca != null && !busca.isBlank()) {
+            sql.append(" WHERE (LOWER(ie.nome) LIKE ? OR LOWER(CASE WHEN m.id_item_estoque IS NOT NULL THEN 'MEDICAMENTO' WHEN a.id_item_estoque IS NOT NULL THEN 'ALIMENTO' ELSE NULL END) LIKE ?)");
+            String likeTerm = "%" + busca.toLowerCase() + "%";
+            params.add(likeTerm);
+            params.add(likeTerm);
+        }
+        sql.append(" ORDER BY ie.nome");
+        return jdbcTemplate.query(sql.toString(), ItemEstoqueRepository::mapRow, params.toArray());
     }
 
     public Optional<ItemEstoqueRow> findById(int id) {

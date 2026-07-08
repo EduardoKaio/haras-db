@@ -7,5 +7,6 @@ public record ItemEstoque(
         String nome,
         String unidadeMedida,
         LocalDate dataValidade,
-        Double quantidadeAtual
+        Double quantidadeAtual,
+        Double conteudo
 ) {}

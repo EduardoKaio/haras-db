@@ -60,7 +60,20 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export const http = {
-  get: <T,>(path: string) => request<T>(path),
+  get: <T,>(path: string, params?: Record<string, string | undefined>) => {
+    let url = path;
+    if (params) {
+      const qs = new URLSearchParams();
+      for (const [key, value] of Object.entries(params)) {
+        if (value !== undefined && value !== "") {
+          qs.append(key, value);
+        }
+      }
+      const qsStr = qs.toString();
+      if (qsStr) url += `?${qsStr}`;
+    }
+    return request<T>(url);
+  },
   post: <T,>(path: string, data: unknown) => request<T>(path, { method: "POST", body: JSON.stringify(data) }),
   put: <T,>(path: string, data: unknown) => request<T>(path, { method: "PUT", body: JSON.stringify(data) }),
   delete: (path: string) => request<void>(path, { method: "DELETE" }),

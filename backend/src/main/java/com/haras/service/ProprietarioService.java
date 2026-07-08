@@ -27,8 +27,8 @@ public class ProprietarioService {
         this.equinoRepository = equinoRepository;
     }
 
-    public List<ProprietarioResponse> listar() {
-        return proprietarioRepository.findAll().stream().map(this::toResponse).toList();
+    public List<ProprietarioResponse> listar(String nome) {
+        return proprietarioRepository.findAllFiltered(nome).stream().map(this::toResponse).toList();
     }
 
     public ProprietarioResponse buscar(int idPessoa) {

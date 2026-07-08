@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -27,8 +28,11 @@ public class EquinoController {
     }
 
     @GetMapping
-    public List<EquinoResponse> listar() {
-        return equinoService.listar();
+    public List<EquinoResponse> listar(
+            @RequestParam(required = false) String nome,
+            @RequestParam(required = false) String raca,
+            @RequestParam(required = false) String status) {
+        return equinoService.listar(nome, raca, status);
     }
 
     @GetMapping("/{id}")

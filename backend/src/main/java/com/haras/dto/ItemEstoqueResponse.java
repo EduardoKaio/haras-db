@@ -8,5 +8,6 @@ public record ItemEstoqueResponse(
         String unidadeMedida,
         LocalDate dataValidade,
         Double quantidadeAtual,
-        String tipo
+        String tipo,
+        Double conteudo
 ) {}
