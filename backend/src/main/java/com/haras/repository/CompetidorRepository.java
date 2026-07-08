@@ -24,7 +24,8 @@ public class CompetidorRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public record CompetidorComPessoa(Integer idPessoa, String nomePessoa, String emailPessoa) {}
+    public record CompetidorComPessoa(Integer idPessoa, String nomePessoa, String emailPessoa) {
+    }
 
     private static CompetidorComPessoa mapRow(ResultSet rs, int rowNum) throws SQLException {
         return new CompetidorComPessoa(

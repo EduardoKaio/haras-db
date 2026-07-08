@@ -20,14 +20,17 @@ public class LimpezaService {
     private final TratadorRepository tratadorRepository;
 
     public LimpezaService(LimpezaRepository limpezaRepository, EquinoRepository equinoRepository,
-                          TratadorRepository tratadorRepository) {
+            TratadorRepository tratadorRepository) {
         this.limpezaRepository = limpezaRepository;
         this.equinoRepository = equinoRepository;
         this.tratadorRepository = tratadorRepository;
     }
 
-    public List<LimpezaResponse> listar() {
-        return limpezaRepository.findAll().stream().map(row -> montar(row.idLimpeza(), row)).toList();
+    public List<LimpezaResponse> listar(String busca) {
+        if (busca == null || busca.isBlank()) {
+            return limpezaRepository.findAll().stream().map(row -> montar(row.idLimpeza(), row)).toList();
+        }
+        return limpezaRepository.findAllFiltered(busca).stream().map(row -> montar(row.idLimpeza(), row)).toList();
     }
 
     public LimpezaResponse buscar(int idLimpeza) {

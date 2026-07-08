@@ -32,8 +32,7 @@ public class PessoaRepository {
                 rs.getString("cpf"),
                 rs.getBoolean("is_gerente"),
                 rs.getString("email"),
-                rs.getString("senha")
-        );
+                rs.getString("senha"));
     }
 
     public List<Pessoa> findAll() {
@@ -77,7 +76,8 @@ public class PessoaRepository {
     }
 
     public boolean existsByEmail(String email) {
-        Integer count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM Pessoa WHERE email = ?", Integer.class, email);
+        Integer count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM Pessoa WHERE email = ?", Integer.class,
+                email);
         return count != null && count > 0;
     }
 

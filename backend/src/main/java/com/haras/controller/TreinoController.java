@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+import org.springframework.web.bind.annotation.RequestParam;
+
 @RestController
 @RequestMapping("/api/treinos")
 public class TreinoController {
@@ -27,8 +29,10 @@ public class TreinoController {
     }
 
     @GetMapping
-    public List<TreinoResponse> listar() {
-        return treinoService.listar();
+    public List<TreinoResponse> listar(
+            @RequestParam(required = false) String busca,
+            @RequestParam(required = false) String status) {
+        return treinoService.listar(busca, status);
     }
 
     @GetMapping("/{id}")

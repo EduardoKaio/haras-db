@@ -11,6 +11,7 @@ import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,7 +24,8 @@ public class LimpezaRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public record LimpezaRow(Integer idLimpeza, LocalDateTime dataHora) {}
+    public record LimpezaRow(Integer idLimpeza, LocalDateTime dataHora) {
+    }
 
     private static LimpezaRow mapRow(java.sql.ResultSet rs, int rowNum) throws java.sql.SQLException {
         return new LimpezaRow(rs.getInt("id_limpeza"), rs.getTimestamp("data_hora").toLocalDateTime());
@@ -31,6 +33,21 @@ public class LimpezaRepository {
 
     public List<LimpezaRow> findAll() {
         return jdbcTemplate.query("SELECT * FROM Limpeza ORDER BY data_hora DESC", LimpezaRepository::mapRow);
+    }
+
+    public List<LimpezaRow> findAllFiltered(String busca) {
+        StringBuilder sql = new StringBuilder("SELECT * FROM Limpeza l");
+        List<Object> params = new ArrayList<>();
+        if (busca != null && !busca.isBlank()) {
+            sql.append(
+                    " WHERE EXISTS (SELECT 1 FROM Limpeza_has_Equino le JOIN Equino e ON le.id_equino = e.id_equino WHERE le.id_limpeza = l.id_limpeza AND e.nome ILIKE ?) ");
+            sql.append(
+                    " OR EXISTS (SELECT 1 FROM Tratador_has_Limpeza tl JOIN Pessoa p ON tl.id_pessoa = p.id_pessoa WHERE tl.id_limpeza = l.id_limpeza AND p.nome ILIKE ?) ");
+            params.add("%" + busca + "%");
+            params.add("%" + busca + "%");
+        }
+        sql.append(" ORDER BY data_hora DESC");
+        return jdbcTemplate.query(sql.toString(), LimpezaRepository::mapRow, params.toArray());
     }
 
     public Optional<LimpezaRow> findById(int idLimpeza) {

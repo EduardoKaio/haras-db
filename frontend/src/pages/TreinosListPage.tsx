@@ -6,6 +6,8 @@ import { useAuth } from "../auth/AuthContext";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { useFeedback } from "../components/ui/Feedback";
+import { SearchBar } from "../components/ui/SearchBar";
+import { useCallback, useRef } from "react";
 
 function formatarDataHora(iso: string | null): string {
   if (!iso) return "—";
@@ -22,17 +24,31 @@ export function TreinosListPage() {
 
   const podeGerenciar = hasAnyRole(["GERENTE", "TREINADOR"]);
 
-  function carregar() {
+  const [busca, setBusca] = useState("");
+  const [status, setStatus] = useState("");
+  const debounceRef = useRef<number | null>(null);
+
+  const carregar = useCallback((termoDeBusca: string = "", fStatus: string = status) => {
     setError(null);
     treinosApi
-      .listar()
+      .listar(termoDeBusca, fStatus)
       .then(setTreinos)
       .catch((err: ApiError) => setError(err.message));
-  }
+  }, [status]);
 
   useEffect(() => {
-    carregar();
-  }, []);
+    carregar(busca, status);
+  }, [carregar, status]);
+
+  function handleBuscaChange(novoValor: string) {
+    setBusca(novoValor);
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+    }
+    debounceRef.current = setTimeout(() => {
+      carregar(novoValor, status);
+    }, 500);
+  }
 
   async function excluir(treino: Treino) {
     if (!confirm(`Excluir o treino de ${treino.nomeEquino} em ${formatarDataHora(treino.dataHoraInicio)}?`)) {
@@ -40,7 +56,7 @@ export function TreinosListPage() {
     }
     try {
       await treinosApi.excluir(treino.idTreino);
-      carregar();
+      carregar(busca, status);
       notifySuccess("Treino removido com sucesso.");
     } catch (err) {
       notifyError((err as ApiError).message);
@@ -52,9 +68,35 @@ export function TreinosListPage() {
       <div className="page-header">
         <div className="page-header__title">
           <h1>Treinos</h1>
-          <span className="page-header__subtitle">Sessões de treino dos equinos, com status e desempenho</span>
+          <span className="page-header__subtitle">Registros de treinamentos dos equinos</span>
         </div>
-        {podeGerenciar && <Button onClick={() => navigate("/treinos/novo")}>+ Novo treino</Button>}
+        {podeGerenciar && (
+          <Button onClick={() => navigate("/treinos/novo")}>+ Registrar treino</Button>
+        )}
+      </div>
+
+      <div className="filters-container mb-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+        <div className="flex-1 w-full">
+          <SearchBar
+            value={busca}
+            onChange={handleBuscaChange}
+            placeholder="Buscar por equino ou treinador..."
+          />
+        </div>
+        <div className="flex w-full sm:w-auto">
+          <select
+            className="input"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            style={{ width: "180px" }}
+          >
+            <option value="">Todos os status</option>
+            <option value="AGENDADO">Agendado</option>
+            <option value="EM_ANDAMENTO">Em andamento</option>
+            <option value="CONCLUIDO">Concluído</option>
+            <option value="CANCELADO">Cancelado</option>
+          </select>
+        </div>
       </div>
 
       {error && <div className="alert alert-danger">{error}</div>}

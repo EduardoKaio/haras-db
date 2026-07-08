@@ -34,10 +34,12 @@ public class AtendimentoRepository {
 
     public record AtendimentoRow(
             Integer idAtendimento, Double valor, LocalDateTime dataHora, String diagnostico, String motivo,
-            Integer idPessoa, String nomeVeterinario, Integer idEquino, String nomeEquino) {}
+            Integer idPessoa, String nomeVeterinario, Integer idEquino, String nomeEquino) {
+    }
 
     public record MedicamentoAplicadoRow(
-            Integer idItemEstoque, String nome, String unidadeMedida, Double dosagem) {}
+            Integer idItemEstoque, String nome, String unidadeMedida, Double dosagem) {
+    }
 
     private static AtendimentoRow mapRow(ResultSet rs, int rowNum) throws SQLException {
         return new AtendimentoRow(
@@ -56,6 +58,35 @@ public class AtendimentoRepository {
 
     public List<AtendimentoRow> findAll() {
         return jdbcTemplate.query(SELECT_BASE + " ORDER BY a.data_hora DESC", AtendimentoRepository::mapRow);
+    }
+
+    public List<AtendimentoRow> findAllFiltered(String busca, Double valorMin, Double valorMax) {
+        StringBuilder sql = new StringBuilder(SELECT_BASE);
+        List<Object> params = new java.util.ArrayList<>();
+        boolean hasWhere = false;
+
+        if (busca != null && !busca.isBlank()) {
+            sql.append(" WHERE (eq.nome ILIKE ? OR p.nome ILIKE ?)");
+            params.add("%" + busca + "%");
+            params.add("%" + busca + "%");
+            hasWhere = true;
+        }
+
+        if (valorMin != null) {
+            sql.append(hasWhere ? " AND " : " WHERE ");
+            sql.append("a.valor >= ?");
+            params.add(valorMin);
+            hasWhere = true;
+        }
+
+        if (valorMax != null) {
+            sql.append(hasWhere ? " AND " : " WHERE ");
+            sql.append("a.valor <= ?");
+            params.add(valorMax);
+        }
+
+        sql.append(" ORDER BY a.data_hora DESC");
+        return jdbcTemplate.query(sql.toString(), AtendimentoRepository::mapRow, params.toArray());
     }
 
     public Optional<AtendimentoRow> findById(int id) {
@@ -127,12 +158,12 @@ public class AtendimentoRepository {
     public List<MedicamentoAplicadoRow> listarMedicamentos(int idAtendimento) {
         return jdbcTemplate.query(
                 """
-                SELECT ahm.id_item_estoque, ie.nome, ie.unidade_medida, ahm.dosagem
-                FROM Atendimento_has_Medicamento ahm
-                JOIN ItemEstoque ie ON ie.id_item_estoque = ahm.id_item_estoque
-                WHERE ahm.id_atendimento = ?
-                ORDER BY ie.nome
-                """,
+                        SELECT ahm.id_item_estoque, ie.nome, ie.unidade_medida, ahm.dosagem
+                        FROM Atendimento_has_Medicamento ahm
+                        JOIN ItemEstoque ie ON ie.id_item_estoque = ahm.id_item_estoque
+                        WHERE ahm.id_atendimento = ?
+                        ORDER BY ie.nome
+                        """,
                 (rs, rowNum) -> new MedicamentoAplicadoRow(
                         rs.getInt("id_item_estoque"),
                         rs.getString("nome"),

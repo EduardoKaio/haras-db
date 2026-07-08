@@ -23,7 +23,8 @@ public class ProprietarioRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public record ProprietarioComPessoa(Integer idPessoa, String nomePessoa, String emailPessoa) {}
+    public record ProprietarioComPessoa(Integer idPessoa, String nomePessoa, String emailPessoa) {
+    }
 
     private static ProprietarioComPessoa mapRow(java.sql.ResultSet rs, int rowNum) throws java.sql.SQLException {
         return new ProprietarioComPessoa(

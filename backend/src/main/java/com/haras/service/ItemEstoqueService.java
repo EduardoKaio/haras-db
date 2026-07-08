@@ -23,8 +23,8 @@ public class ItemEstoqueService {
     private final AlimentoRepository alimentoRepository;
 
     public ItemEstoqueService(ItemEstoqueRepository itemEstoqueRepository,
-                               MedicamentoRepository medicamentoRepository,
-                               AlimentoRepository alimentoRepository) {
+            MedicamentoRepository medicamentoRepository,
+            AlimentoRepository alimentoRepository) {
         this.itemEstoqueRepository = itemEstoqueRepository;
         this.medicamentoRepository = medicamentoRepository;
         this.alimentoRepository = alimentoRepository;
@@ -41,9 +41,11 @@ public class ItemEstoqueService {
     @Transactional
     public ItemEstoqueResponse criar(ItemEstoqueRequest request) {
         ItemEstoque item = new ItemEstoque(
-                null, request.nome(), request.unidadeMedida(), request.dataValidade(), request.quantidadeAtual(), request.conteudo());
+                null, request.nome(), request.unidadeMedida(), request.dataValidade(), request.quantidadeAtual(),
+                request.conteudo());
         int id = itemEstoqueRepository.insert(item);
-        // Todo ItemEstoque precisa especializar em Medicamento OU Alimento (insert na tabela filha).
+        // Todo ItemEstoque precisa especializar em Medicamento OU Alimento (insert na
+        // tabela filha).
         switch (request.tipo()) {
             case "MEDICAMENTO" -> medicamentoRepository.insert(id);
             case "ALIMENTO" -> alimentoRepository.insert(id);
@@ -54,15 +56,13 @@ public class ItemEstoqueService {
 
     public ItemEstoqueResponse atualizar(int id, ItemEstoqueRequest request) {
         buscarOuFalhar(id);
-        // tipo e quantidadeAtual do request são ignorados aqui: o subtipo (Medicamento/Alimento) é
-        // imutável após o cadastro e quantidade_atual só é alterada por Movimentacao/Alimentacao.
+        // tipo e quantidadeAtual do request são ignorados aqui: o subtipo
+        // (Medicamento/Alimento) é
+        // imutável após o cadastro e quantidade_atual só é alterada por
+        // Movimentacao/Alimentacao.
         ItemEstoque item = new ItemEstoque(
-                id
-                , request.nome()
-                , request.unidadeMedida()
-                , request.dataValidade()
-                , request.quantidadeAtual()
-                , request.conteudo());
+                id, request.nome(), request.unidadeMedida(), request.dataValidade(), request.quantidadeAtual(),
+                request.conteudo());
         itemEstoqueRepository.update(id, item);
         return toResponse(buscarOuFalhar(id));
     }

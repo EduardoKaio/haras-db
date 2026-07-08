@@ -91,7 +91,7 @@ export function MovimentacaoFormPage() {
               </option>
               {itensEstoque.map((item) => (
                 <option key={item.idItemEstoque} value={item.idItemEstoque}>
-                  {item.nome} ({item.unidadeMedida})
+                  {item.nome} ({item.conteudo} {item.unidadeMedida})
                 </option>
               ))}
             </select>
@@ -114,7 +114,7 @@ export function MovimentacaoFormPage() {
 
           <TextField
             name="quantidadeMovimentada"
-            label="Quantidade movimentada (Considerando a unidade do item)"
+            label="Quantidade movimentada"
             type="number"
             step="0.01"
             min="0.01"

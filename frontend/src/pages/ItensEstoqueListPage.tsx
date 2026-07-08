@@ -12,13 +12,11 @@ export function ItensEstoqueListPage() {
   const [error, setError] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
   const navigate = useNavigate();
-  const { hasAnyRole } = useAuth();
   const { notifySuccess, notifyError } = useFeedback();
   const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const { hasRole } = useAuth();
   const isGerente = hasRole("GERENTE");
 
-  const podeGerenciar = hasAnyRole(["GERENTE", "TRATADOR"]);
 
   const carregar = useCallback((filtro: string) => {
     setError(null);
@@ -84,10 +82,11 @@ export function ItensEstoqueListPage() {
           <table className="table">
             <thead>
               <tr>
-                <th>Nome</th>
-                <th>Unidade</th>
-                <th>Validade</th>
                 <th>Quantidade atual</th>
+                <th>Nome</th>
+                <th>Conteúdo Por Unidade</th>
+                <th>Unidade De Medida</th>
+                <th>Validade</th>
                 <th>Tipo</th>
                 <th></th>
               </tr>
@@ -95,10 +94,11 @@ export function ItensEstoqueListPage() {
             <tbody>
               {itens.map((item) => (
                 <tr key={item.idItemEstoque}>
+                  <td>{item.quantidadeAtual}</td>
                   <td>{item.nome}</td>
+                  <td>{item.conteudo}</td>
                   <td>{item.unidadeMedida}</td>
                   <td>{item.dataValidade}</td>
-                  <td>{item.quantidadeAtual}</td>
                   <td>
                     <span className="badge badge-muted">{item.tipo}</span>
                   </td>

@@ -23,14 +23,17 @@ public class TreinoService {
     private final EquinoRepository equinoRepository;
 
     public TreinoService(TreinoRepository treinoRepository, TreinadorRepository treinadorRepository,
-                         EquinoRepository equinoRepository) {
+            EquinoRepository equinoRepository) {
         this.treinoRepository = treinoRepository;
         this.treinadorRepository = treinadorRepository;
         this.equinoRepository = equinoRepository;
     }
 
-    public List<TreinoResponse> listar() {
-        return treinoRepository.findAll().stream().map(this::toResponse).toList();
+    public List<TreinoResponse> listar(String busca, String status) {
+        if ((busca == null || busca.isBlank()) && (status == null || status.isBlank())) {
+            return treinoRepository.findAll().stream().map(this::toResponse).toList();
+        }
+        return treinoRepository.findAllFiltered(busca, status).stream().map(this::toResponse).toList();
     }
 
     public TreinoResponse buscar(int id) {
@@ -65,15 +68,18 @@ public class TreinoService {
         if (equinoRepository.findById(request.idEquino()).isEmpty()) {
             throw new NotFoundException("Equino não encontrado: " + request.idEquino());
         }
-        // Data de fim não pode ser anterior ao início (RNF07: validar datas impossíveis).
+        // Data de fim não pode ser anterior ao início (RNF07: validar datas
+        // impossíveis).
         if (request.dataHoraFim() != null && request.dataHoraFim().isBefore(request.dataHoraInicio())) {
-            throw new ValidationException(Map.of("dataHoraFim", "A data/hora de fim não pode ser anterior à de início"));
+            throw new ValidationException(
+                    Map.of("dataHoraFim", "A data/hora de fim não pode ser anterior à de início"));
         }
     }
 
     private Treino toModel(Integer id, TreinoRequest request) {
         String observacoes = request.observacoes() == null || request.observacoes().isBlank()
-                ? null : request.observacoes().trim();
+                ? null
+                : request.observacoes().trim();
         return new Treino(id, request.status(), observacoes, request.dataHoraInicio(), request.dataHoraFim(),
                 request.desempenho(), request.idEquino(), request.idPessoa());
     }

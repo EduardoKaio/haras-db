@@ -26,7 +26,8 @@ public class MedicoVeterinarioRepository {
     }
 
     public record MedicoVeterinarioComPessoa(
-            Integer idPessoa, String numCrmv, String ufCrmv, String nomePessoa, String emailPessoa) {}
+            Integer idPessoa, String numCrmv, String ufCrmv, String nomePessoa, String emailPessoa) {
+    }
 
     private static MedicoVeterinarioComPessoa mapRow(ResultSet rs, int rowNum) throws SQLException {
         return new MedicoVeterinarioComPessoa(
@@ -53,7 +54,8 @@ public class MedicoVeterinarioRepository {
     }
 
     public Optional<MedicoVeterinarioComPessoa> findById(int idPessoa) {
-        return jdbcTemplate.query(SELECT_BASE + " WHERE mv.id_pessoa = ?", MedicoVeterinarioRepository::mapRow, idPessoa)
+        return jdbcTemplate
+                .query(SELECT_BASE + " WHERE mv.id_pessoa = ?", MedicoVeterinarioRepository::mapRow, idPessoa)
                 .stream().findFirst();
     }
 

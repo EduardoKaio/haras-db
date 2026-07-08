@@ -37,7 +37,8 @@ public class TreinoRepository {
     public record TreinoRow(
             Integer idTreino, String status, String observacoes, LocalDateTime dataHoraInicio,
             LocalDateTime dataHoraFim, Double desempenho, Integer idEquino, String nomeEquino,
-            Integer idPessoa, String nomeTreinador) {}
+            Integer idPessoa, String nomeTreinador) {
+    }
 
     private static TreinoRow mapRow(ResultSet rs, int rowNum) throws SQLException {
         Timestamp fim = rs.getTimestamp("data_hora_fim");
@@ -57,6 +58,28 @@ public class TreinoRepository {
 
     public List<TreinoRow> findAll() {
         return jdbcTemplate.query(SELECT_BASE + " ORDER BY tr.data_hora_inicio DESC", TreinoRepository::mapRow);
+    }
+
+    public List<TreinoRow> findAllFiltered(String busca, String status) {
+        StringBuilder sql = new StringBuilder(SELECT_BASE);
+        List<Object> params = new java.util.ArrayList<>();
+        boolean hasWhere = false;
+
+        if (busca != null && !busca.isBlank()) {
+            sql.append(" WHERE (eq.nome ILIKE ? OR p.nome ILIKE ?)");
+            params.add("%" + busca + "%");
+            params.add("%" + busca + "%");
+            hasWhere = true;
+        }
+
+        if (status != null && !status.isBlank()) {
+            sql.append(hasWhere ? " AND " : " WHERE ");
+            sql.append("tr.status = ?");
+            params.add(status);
+        }
+
+        sql.append(" ORDER BY tr.data_hora_inicio DESC");
+        return jdbcTemplate.query(sql.toString(), TreinoRepository::mapRow, params.toArray());
     }
 
     public Optional<TreinoRow> findById(int id) {

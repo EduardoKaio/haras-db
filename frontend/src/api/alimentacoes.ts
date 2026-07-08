@@ -8,6 +8,7 @@ export interface Alimentacao {
   nomeItemEstoque: string;
   quantidade: number;
   dataHora: string;
+  unidadeMedida: string;
 }
 
 export interface AlimentacaoInput {
@@ -15,10 +16,11 @@ export interface AlimentacaoInput {
   idItemEstoque: number;
   quantidade: number;
   dataHora: string;
+  unidadeMedida: string;
 }
 
 export const alimentacoesApi = {
-  listar: () => http.get<Alimentacao[]>("/alimentacoes"),
+  listar: (busca?: string) => http.get<Alimentacao[]>("/alimentacoes", { busca }),
   buscar: (id: number) => http.get<Alimentacao>(`/alimentacoes/${id}`),
   criar: (data: AlimentacaoInput) => http.post<Alimentacao>("/alimentacoes", data),
   excluir: (id: number) => http.delete(`/alimentacoes/${id}`),

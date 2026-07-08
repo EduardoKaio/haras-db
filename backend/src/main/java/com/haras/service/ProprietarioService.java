@@ -21,7 +21,7 @@ public class ProprietarioService {
     private final EquinoRepository equinoRepository;
 
     public ProprietarioService(ProprietarioRepository proprietarioRepository, PessoaRepository pessoaRepository,
-                                EquinoRepository equinoRepository) {
+            EquinoRepository equinoRepository) {
         this.proprietarioRepository = proprietarioRepository;
         this.pessoaRepository = pessoaRepository;
         this.equinoRepository = equinoRepository;

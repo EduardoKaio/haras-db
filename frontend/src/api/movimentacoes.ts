@@ -23,8 +23,10 @@ export interface MovimentacaoInput {
 }
 
 export const movimentacoesApi = {
-  listar: () => http.get<Movimentacao[]>("/movimentacoes"),
-  buscar: (id: number) => http.get<Movimentacao>(`/movimentacoes/${id}`),
+  listar: (busca?: string) =>
+    http.get<Movimentacao[]>("/movimentacoes", { busca }),
+  buscar: (id: number) =>
+    http.get<Movimentacao>(`/movimentacoes/${id}`),
   criar: (data: MovimentacaoInput) => http.post<Movimentacao>("/movimentacoes", data),
   excluir: (id: number) => http.delete(`/movimentacoes/${id}`),
 };

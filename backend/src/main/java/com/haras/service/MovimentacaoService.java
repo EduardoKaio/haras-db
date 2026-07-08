@@ -21,13 +21,16 @@ public class MovimentacaoService {
     private final ItemEstoqueRepository itemEstoqueRepository;
 
     public MovimentacaoService(MovimentacaoRepository movimentacaoRepository,
-                                ItemEstoqueRepository itemEstoqueRepository) {
+            ItemEstoqueRepository itemEstoqueRepository) {
         this.movimentacaoRepository = movimentacaoRepository;
         this.itemEstoqueRepository = itemEstoqueRepository;
     }
 
-    public List<MovimentacaoResponse> listar() {
-        return movimentacaoRepository.findAll().stream().map(this::toResponse).toList();
+    public List<MovimentacaoResponse> listar(String busca) {
+        if (busca == null || busca.isBlank()) {
+            return movimentacaoRepository.findAll().stream().map(this::toResponse).toList();
+        }
+        return movimentacaoRepository.findAllFiltered(busca).stream().map(this::toResponse).toList();
     }
 
     public MovimentacaoResponse buscar(int id) {

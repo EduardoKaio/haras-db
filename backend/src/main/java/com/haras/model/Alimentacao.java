@@ -7,5 +7,6 @@ public record Alimentacao(
         Double quantidade,
         LocalDateTime dataHora,
         Integer idEquino,
-        Integer idItemEstoque
+        Integer idItemEstoque,
+        String unidadeMedida
 ) {}

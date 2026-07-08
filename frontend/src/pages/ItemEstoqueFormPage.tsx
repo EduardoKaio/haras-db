@@ -13,6 +13,7 @@ const emptyForm: ItemEstoqueInput = {
   dataValidade: "",
   quantidadeAtual: 0,
   tipo: "MEDICAMENTO",
+  conteudo: 0
 };
 
 const unidadesMedida = [
@@ -50,6 +51,7 @@ export function ItemEstoqueFormPage() {
           dataValidade: item.dataValidade,
           quantidadeAtual: 0,
           tipo: item.tipo,
+          conteudo: item.conteudo
         });
       })
       .catch((err: ApiError) => setGeneralError(err.message))
@@ -116,7 +118,6 @@ export function ItemEstoqueFormPage() {
               id="unidadeMedida"
               value={form.unidadeMedida}
               onChange={(e) => handleChange("unidadeMedida", e.target.value)}
-              disabled={isEdit}
               required
             >
               <option value="">Selecione...</option>
@@ -142,6 +143,18 @@ export function ItemEstoqueFormPage() {
               </optgroup>
             </select>
           </div>
+
+          <TextField
+            name="conteudo"
+            label="Conteúdo (Quanto de medicamento/alimento contém em cada unidade)"
+            type="number"
+            step="0.01"
+            min="0.01"
+            value={form.conteudo || ""}
+            onChange={(e) => handleChange("conteudo", Number(e.target.value))}
+            error={fieldErrors.conteudo}
+            required
+          />
 
           <TextField
             name="dataValidade"

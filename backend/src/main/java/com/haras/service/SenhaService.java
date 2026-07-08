@@ -25,8 +25,8 @@ public class SenhaService {
     private final EquinoRepository equinoRepository;
 
     public SenhaService(SenhaRepository senhaRepository, CompetidorRepository competidorRepository,
-                        CompeticaoRepository competicaoRepository, CategoriaRepository categoriaRepository,
-                        EquinoRepository equinoRepository) {
+            CompeticaoRepository competicaoRepository, CategoriaRepository categoriaRepository,
+            EquinoRepository equinoRepository) {
         this.senhaRepository = senhaRepository;
         this.competidorRepository = competidorRepository;
         this.competicaoRepository = competicaoRepository;

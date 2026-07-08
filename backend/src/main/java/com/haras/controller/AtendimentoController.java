@@ -33,8 +33,11 @@ public class AtendimentoController {
     // ---- Atendimento ----
 
     @GetMapping
-    public List<AtendimentoResponse> listar() {
-        return atendimentoService.listar();
+    public List<AtendimentoResponse> listar(
+            @RequestParam(required = false) String busca,
+            @RequestParam(required = false) Double valorMin,
+            @RequestParam(required = false) Double valorMax) {
+        return atendimentoService.listar(busca, valorMin, valorMax);
     }
 
     @GetMapping("/{id}")
@@ -67,12 +70,13 @@ public class AtendimentoController {
 
     @PostMapping("/{id}/tratamentos")
     public ResponseEntity<Void> adicionarTratamento(@PathVariable int id,
-                                                    @Valid @RequestBody TratamentoRequest request) {
+            @Valid @RequestBody TratamentoRequest request) {
         atendimentoService.adicionarTratamento(id, request.tratamento());
         return ResponseEntity.status(201).build();
     }
 
-    // texto vai por query param porque o tratamento é texto livre (não cabe bem num path variable).
+    // texto vai por query param porque o tratamento é texto livre (não cabe bem num
+    // path variable).
     @DeleteMapping("/{id}/tratamentos")
     public ResponseEntity<Void> removerTratamento(@PathVariable int id, @RequestParam String texto) {
         atendimentoService.removerTratamento(id, texto);
@@ -88,7 +92,7 @@ public class AtendimentoController {
 
     @PostMapping("/{id}/medicamentos")
     public ResponseEntity<Void> adicionarMedicamento(@PathVariable int id,
-                                                     @Valid @RequestBody MedicamentoAplicadoRequest request) {
+            @Valid @RequestBody MedicamentoAplicadoRequest request) {
         atendimentoService.adicionarMedicamento(id, request);
         return ResponseEntity.status(201).build();
     }

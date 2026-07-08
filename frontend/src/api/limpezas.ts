@@ -24,7 +24,7 @@ export interface LimpezaInput {
 }
 
 export const limpezasApi = {
-  listar: () => http.get<Limpeza[]>("/limpezas"),
+  listar: (busca?: string) => http.get<Limpeza[]>("/limpezas", { busca }),
   buscar: (id: number) => http.get<Limpeza>(`/limpezas/${id}`),
   criar: (data: LimpezaInput) => http.post<Limpeza>("/limpezas", data),
   excluir: (id: number) => http.delete(`/limpezas/${id}`),
